@@ -878,7 +878,7 @@ export function LessonDetailClient({
   };
 
   return (
-    <div className="flex h-screen flex-col bg-background text-foreground overflow-hidden select-none">
+    <div className="lesson-typography font-sans flex h-screen flex-col bg-background text-foreground overflow-hidden select-none">
       {/* ── 1. Top Distraction-Free Header Bar ───────────────────────────────── */}
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-card/85 px-3 sm:px-6 backdrop-blur-xl z-20">
         {/* Left: Back Link, Sidebar Toggle, & Lesson Info */}
@@ -918,7 +918,7 @@ export function LessonDetailClient({
                 <span className="text-[11px]">Outline</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[min(24rem,100vw)] p-0 bg-card border-border">
+            <SheetContent side="left" className="lesson-typography font-sans w-[min(24rem,100vw)] p-0 bg-card border-border">
               <SheetHeader className="p-4 border-b border-border text-left">
                 <SheetTitle className="text-sm font-bold text-foreground truncate">
                   {course.title}
@@ -1018,7 +1018,7 @@ export function LessonDetailClient({
                 <span className="hidden sm:inline">Q&amp;A &amp; Notes</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[min(25rem,100vw)] p-0 bg-card border-border">
+            <SheetContent side="right" className="lesson-typography font-sans w-[min(25rem,100vw)] p-0 bg-card border-border">
               <SheetHeader className="sr-only">
                 <SheetTitle>Lesson Companion</SheetTitle>
                 <SheetDescription>Q&amp;A, personal notes, and lesson study guide</SheetDescription>
@@ -1132,7 +1132,7 @@ export function LessonDetailClient({
                 </div>
               )}
 
-              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground leading-tight">
+              <h1 className="text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-foreground leading-[1.18]">
                 {currentLesson.title}
               </h1>
             </div>
@@ -1171,14 +1171,15 @@ export function LessonDetailClient({
             )}
             <article
                 className="
-                  lesson-content prose prose-neutral dark:prose-invert max-w-none w-full
-                  prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground
-                  prose-h1:text-3xl prose-h1:mb-6
-                  prose-h2:border-b prose-h2:border-border prose-h2:pb-2.5 prose-h2:mt-10 prose-h2:text-2xl
-                  prose-h3:text-xl prose-h3:mt-8
-                  prose-p:leading-relaxed prose-p:text-foreground/90 prose-p:text-base
-                  prose-code:rounded-md prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-sm
-                  prose-pre:rounded-2xl prose-pre:border prose-pre:border-border prose-pre:bg-[#16181d] prose-pre:w-full prose-pre:p-5
+                  lesson-content font-sans prose prose-neutral dark:prose-invert max-w-none w-full
+                  prose-headings:font-sans prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-foreground
+                  prose-h1:text-3xl prose-h1:font-bold prose-h1:tracking-[-0.03em] prose-h1:mb-6
+                  prose-h2:border-b prose-h2:border-border/70 prose-h2:pb-2.5 prose-h2:mt-10 prose-h2:text-2xl prose-h2:font-semibold prose-h2:tracking-[-0.025em]
+                  prose-h3:text-xl prose-h3:font-semibold prose-h3:tracking-[-0.02em] prose-h3:mt-8
+                  prose-p:leading-[1.8] prose-p:text-foreground/90 prose-p:text-[15.5px] sm:prose-p:text-base
+                  prose-li:leading-[1.75] prose-li:text-foreground/90
+                  prose-code:font-mono prose-code:before:content-none prose-code:after:content-none
+                  prose-pre:font-mono prose-pre:rounded-xl prose-pre:border prose-pre:border-border/60 prose-pre:bg-[#14161b] dark:prose-pre:bg-[#0d0f13] prose-pre:w-full prose-pre:p-5
                   prose-blockquote:rounded-xl prose-blockquote:border-l-4 prose-blockquote:border-[#ff6636] prose-blockquote:bg-[#ff6636]/5 prose-blockquote:px-5 prose-blockquote:py-3.5 prose-blockquote:not-italic
                   prose-a:text-[#ff6636] prose-a:font-semibold hover:prose-a:underline
                   prose-img:rounded-2xl prose-img:border prose-img:border-border
