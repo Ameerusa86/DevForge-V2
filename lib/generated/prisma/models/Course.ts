@@ -49,6 +49,8 @@ export type CourseMinAggregateOutputType = {
   githubUrl: string | null
   prerequisites: string | null
   price: runtime.Decimal | null
+  stripeProductId: string | null
+  stripePriceId: string | null
   durationMinutes: number | null
   imageUrl: string | null
   showUnassignedHeader: boolean | null
@@ -73,6 +75,8 @@ export type CourseMaxAggregateOutputType = {
   githubUrl: string | null
   prerequisites: string | null
   price: runtime.Decimal | null
+  stripeProductId: string | null
+  stripePriceId: string | null
   durationMinutes: number | null
   imageUrl: string | null
   showUnassignedHeader: boolean | null
@@ -101,6 +105,8 @@ export type CourseCountAggregateOutputType = {
   prerequisites: number
   deliverables: number
   price: number
+  stripeProductId: number
+  stripePriceId: number
   durationMinutes: number
   imageUrl: number
   showUnassignedHeader: number
@@ -137,6 +143,8 @@ export type CourseMinAggregateInputType = {
   githubUrl?: true
   prerequisites?: true
   price?: true
+  stripeProductId?: true
+  stripePriceId?: true
   durationMinutes?: true
   imageUrl?: true
   showUnassignedHeader?: true
@@ -161,6 +169,8 @@ export type CourseMaxAggregateInputType = {
   githubUrl?: true
   prerequisites?: true
   price?: true
+  stripeProductId?: true
+  stripePriceId?: true
   durationMinutes?: true
   imageUrl?: true
   showUnassignedHeader?: true
@@ -189,6 +199,8 @@ export type CourseCountAggregateInputType = {
   prerequisites?: true
   deliverables?: true
   price?: true
+  stripeProductId?: true
+  stripePriceId?: true
   durationMinutes?: true
   imageUrl?: true
   showUnassignedHeader?: true
@@ -304,6 +316,8 @@ export type CourseGroupByOutputType = {
   prerequisites: string | null
   deliverables: string[]
   price: runtime.Decimal
+  stripeProductId: string | null
+  stripePriceId: string | null
   durationMinutes: number | null
   imageUrl: string | null
   showUnassignedHeader: boolean
@@ -355,6 +369,8 @@ export type CourseWhereInput = {
   prerequisites?: Prisma.StringNullableFilter<"Course"> | string | null
   deliverables?: Prisma.StringNullableListFilter<"Course">
   price?: Prisma.DecimalFilter<"Course"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.StringNullableFilter<"Course"> | string | null
+  stripePriceId?: Prisma.StringNullableFilter<"Course"> | string | null
   durationMinutes?: Prisma.IntNullableFilter<"Course"> | number | null
   imageUrl?: Prisma.StringNullableFilter<"Course"> | string | null
   showUnassignedHeader?: Prisma.BoolFilter<"Course"> | boolean
@@ -367,6 +383,7 @@ export type CourseWhereInput = {
   instructor?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   enrollments?: Prisma.EnrollmentListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
   modules?: Prisma.ModuleListRelationFilter
   lessons?: Prisma.LessonListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
@@ -389,6 +406,8 @@ export type CourseOrderByWithRelationInput = {
   prerequisites?: Prisma.SortOrderInput | Prisma.SortOrder
   deliverables?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  stripeProductId?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripePriceId?: Prisma.SortOrderInput | Prisma.SortOrder
   durationMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   showUnassignedHeader?: Prisma.SortOrder
@@ -401,6 +420,7 @@ export type CourseOrderByWithRelationInput = {
   instructor?: Prisma.UserOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
   enrollments?: Prisma.EnrollmentOrderByRelationAggregateInput
+  payments?: Prisma.PaymentOrderByRelationAggregateInput
   modules?: Prisma.ModuleOrderByRelationAggregateInput
   lessons?: Prisma.LessonOrderByRelationAggregateInput
   reviews?: Prisma.ReviewOrderByRelationAggregateInput
@@ -426,6 +446,8 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   prerequisites?: Prisma.StringNullableFilter<"Course"> | string | null
   deliverables?: Prisma.StringNullableListFilter<"Course">
   price?: Prisma.DecimalFilter<"Course"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.StringNullableFilter<"Course"> | string | null
+  stripePriceId?: Prisma.StringNullableFilter<"Course"> | string | null
   durationMinutes?: Prisma.IntNullableFilter<"Course"> | number | null
   imageUrl?: Prisma.StringNullableFilter<"Course"> | string | null
   showUnassignedHeader?: Prisma.BoolFilter<"Course"> | boolean
@@ -438,6 +460,7 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   instructor?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   enrollments?: Prisma.EnrollmentListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
   modules?: Prisma.ModuleListRelationFilter
   lessons?: Prisma.LessonListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
@@ -460,6 +483,8 @@ export type CourseOrderByWithAggregationInput = {
   prerequisites?: Prisma.SortOrderInput | Prisma.SortOrder
   deliverables?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  stripeProductId?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripePriceId?: Prisma.SortOrderInput | Prisma.SortOrder
   durationMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   showUnassignedHeader?: Prisma.SortOrder
@@ -496,6 +521,8 @@ export type CourseScalarWhereWithAggregatesInput = {
   prerequisites?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
   deliverables?: Prisma.StringNullableListFilter<"Course">
   price?: Prisma.DecimalWithAggregatesFilter<"Course"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
+  stripePriceId?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
   durationMinutes?: Prisma.IntNullableWithAggregatesFilter<"Course"> | number | null
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
   showUnassignedHeader?: Prisma.BoolWithAggregatesFilter<"Course"> | boolean
@@ -524,6 +551,8 @@ export type CourseCreateInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -534,6 +563,7 @@ export type CourseCreateInput = {
   instructor: Prisma.UserCreateNestedOneWithoutInstructedCoursesInput
   user?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   modules?: Prisma.ModuleCreateNestedManyWithoutCourseInput
   lessons?: Prisma.LessonCreateNestedManyWithoutCourseInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutCourseInput
@@ -556,6 +586,8 @@ export type CourseUncheckedCreateInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -566,6 +598,7 @@ export type CourseUncheckedCreateInput = {
   instructorId: string
   userId?: string | null
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   modules?: Prisma.ModuleUncheckedCreateNestedManyWithoutCourseInput
   lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -588,6 +621,8 @@ export type CourseUpdateInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -598,6 +633,7 @@ export type CourseUpdateInput = {
   instructor?: Prisma.UserUpdateOneRequiredWithoutInstructedCoursesNestedInput
   user?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   modules?: Prisma.ModuleUpdateManyWithoutCourseNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutCourseNestedInput
@@ -620,6 +656,8 @@ export type CourseUncheckedUpdateInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -630,6 +668,7 @@ export type CourseUncheckedUpdateInput = {
   instructorId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   modules?: Prisma.ModuleUncheckedUpdateManyWithoutCourseNestedInput
   lessons?: Prisma.LessonUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -652,6 +691,8 @@ export type CourseCreateManyInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -680,6 +721,8 @@ export type CourseUpdateManyMutationInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -706,6 +749,8 @@ export type CourseUncheckedUpdateManyInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -752,6 +797,8 @@ export type CourseCountOrderByAggregateInput = {
   prerequisites?: Prisma.SortOrder
   deliverables?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  stripeProductId?: Prisma.SortOrder
+  stripePriceId?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   showUnassignedHeader?: Prisma.SortOrder
@@ -781,6 +828,8 @@ export type CourseMaxOrderByAggregateInput = {
   githubUrl?: Prisma.SortOrder
   prerequisites?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  stripeProductId?: Prisma.SortOrder
+  stripePriceId?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   showUnassignedHeader?: Prisma.SortOrder
@@ -805,6 +854,8 @@ export type CourseMinOrderByAggregateInput = {
   githubUrl?: Prisma.SortOrder
   prerequisites?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  stripeProductId?: Prisma.SortOrder
+  stripePriceId?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   showUnassignedHeader?: Prisma.SortOrder
@@ -824,6 +875,11 @@ export type CourseSumOrderByAggregateInput = {
 export type CourseScalarRelationFilter = {
   is?: Prisma.CourseWhereInput
   isNot?: Prisma.CourseWhereInput
+}
+
+export type CourseNullableScalarRelationFilter = {
+  is?: Prisma.CourseWhereInput | null
+  isNot?: Prisma.CourseWhereInput | null
 }
 
 export type CourseCreateNestedManyWithoutUserInput = {
@@ -1021,6 +1077,22 @@ export type CourseUpdateOneRequiredWithoutReviewsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutReviewsInput, Prisma.CourseUpdateWithoutReviewsInput>, Prisma.CourseUncheckedUpdateWithoutReviewsInput>
 }
 
+export type CourseCreateNestedOneWithoutPaymentsInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPaymentsInput, Prisma.CourseUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPaymentsInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneWithoutPaymentsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPaymentsInput, Prisma.CourseUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPaymentsInput
+  upsert?: Prisma.CourseUpsertWithoutPaymentsInput
+  disconnect?: Prisma.CourseWhereInput | boolean
+  delete?: Prisma.CourseWhereInput | boolean
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutPaymentsInput, Prisma.CourseUpdateWithoutPaymentsInput>, Prisma.CourseUncheckedUpdateWithoutPaymentsInput>
+}
+
 export type CourseCreateWithoutUserInput = {
   id?: string
   slug: string
@@ -1038,6 +1110,8 @@ export type CourseCreateWithoutUserInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1047,6 +1121,7 @@ export type CourseCreateWithoutUserInput = {
   updatedAt?: Date | string
   instructor: Prisma.UserCreateNestedOneWithoutInstructedCoursesInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   modules?: Prisma.ModuleCreateNestedManyWithoutCourseInput
   lessons?: Prisma.LessonCreateNestedManyWithoutCourseInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutCourseInput
@@ -1069,6 +1144,8 @@ export type CourseUncheckedCreateWithoutUserInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1078,6 +1155,7 @@ export type CourseUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   instructorId: string
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   modules?: Prisma.ModuleUncheckedCreateNestedManyWithoutCourseInput
   lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -1110,6 +1188,8 @@ export type CourseCreateWithoutInstructorInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1119,6 +1199,7 @@ export type CourseCreateWithoutInstructorInput = {
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   modules?: Prisma.ModuleCreateNestedManyWithoutCourseInput
   lessons?: Prisma.LessonCreateNestedManyWithoutCourseInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutCourseInput
@@ -1141,6 +1222,8 @@ export type CourseUncheckedCreateWithoutInstructorInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1150,6 +1233,7 @@ export type CourseUncheckedCreateWithoutInstructorInput = {
   updatedAt?: Date | string
   userId?: string | null
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   modules?: Prisma.ModuleUncheckedCreateNestedManyWithoutCourseInput
   lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -1201,6 +1285,8 @@ export type CourseScalarWhereInput = {
   prerequisites?: Prisma.StringNullableFilter<"Course"> | string | null
   deliverables?: Prisma.StringNullableListFilter<"Course">
   price?: Prisma.DecimalFilter<"Course"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.StringNullableFilter<"Course"> | string | null
+  stripePriceId?: Prisma.StringNullableFilter<"Course"> | string | null
   durationMinutes?: Prisma.IntNullableFilter<"Course"> | number | null
   imageUrl?: Prisma.StringNullableFilter<"Course"> | string | null
   showUnassignedHeader?: Prisma.BoolFilter<"Course"> | boolean
@@ -1245,6 +1331,8 @@ export type CourseCreateWithoutModulesInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1255,6 +1343,7 @@ export type CourseCreateWithoutModulesInput = {
   instructor: Prisma.UserCreateNestedOneWithoutInstructedCoursesInput
   user?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   lessons?: Prisma.LessonCreateNestedManyWithoutCourseInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutCourseInput
 }
@@ -1276,6 +1365,8 @@ export type CourseUncheckedCreateWithoutModulesInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1286,6 +1377,7 @@ export type CourseUncheckedCreateWithoutModulesInput = {
   instructorId: string
   userId?: string | null
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCourseInput
 }
@@ -1323,6 +1415,8 @@ export type CourseUpdateWithoutModulesInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1333,6 +1427,7 @@ export type CourseUpdateWithoutModulesInput = {
   instructor?: Prisma.UserUpdateOneRequiredWithoutInstructedCoursesNestedInput
   user?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutCourseNestedInput
 }
@@ -1354,6 +1449,8 @@ export type CourseUncheckedUpdateWithoutModulesInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1364,6 +1461,7 @@ export type CourseUncheckedUpdateWithoutModulesInput = {
   instructorId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   lessons?: Prisma.LessonUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCourseNestedInput
 }
@@ -1385,6 +1483,8 @@ export type CourseCreateWithoutEnrollmentsInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1394,6 +1494,7 @@ export type CourseCreateWithoutEnrollmentsInput = {
   updatedAt?: Date | string
   instructor: Prisma.UserCreateNestedOneWithoutInstructedCoursesInput
   user?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   modules?: Prisma.ModuleCreateNestedManyWithoutCourseInput
   lessons?: Prisma.LessonCreateNestedManyWithoutCourseInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutCourseInput
@@ -1416,6 +1517,8 @@ export type CourseUncheckedCreateWithoutEnrollmentsInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1425,6 +1528,7 @@ export type CourseUncheckedCreateWithoutEnrollmentsInput = {
   updatedAt?: Date | string
   instructorId: string
   userId?: string | null
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   modules?: Prisma.ModuleUncheckedCreateNestedManyWithoutCourseInput
   lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -1463,6 +1567,8 @@ export type CourseUpdateWithoutEnrollmentsInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1472,6 +1578,7 @@ export type CourseUpdateWithoutEnrollmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instructor?: Prisma.UserUpdateOneRequiredWithoutInstructedCoursesNestedInput
   user?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   modules?: Prisma.ModuleUpdateManyWithoutCourseNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutCourseNestedInput
@@ -1494,6 +1601,8 @@ export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1503,6 +1612,7 @@ export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instructorId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   modules?: Prisma.ModuleUncheckedUpdateManyWithoutCourseNestedInput
   lessons?: Prisma.LessonUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -1525,6 +1635,8 @@ export type CourseCreateWithoutLessonsInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1535,6 +1647,7 @@ export type CourseCreateWithoutLessonsInput = {
   instructor: Prisma.UserCreateNestedOneWithoutInstructedCoursesInput
   user?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   modules?: Prisma.ModuleCreateNestedManyWithoutCourseInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutCourseInput
 }
@@ -1556,6 +1669,8 @@ export type CourseUncheckedCreateWithoutLessonsInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1566,6 +1681,7 @@ export type CourseUncheckedCreateWithoutLessonsInput = {
   instructorId: string
   userId?: string | null
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   modules?: Prisma.ModuleUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCourseInput
 }
@@ -1603,6 +1719,8 @@ export type CourseUpdateWithoutLessonsInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1613,6 +1731,7 @@ export type CourseUpdateWithoutLessonsInput = {
   instructor?: Prisma.UserUpdateOneRequiredWithoutInstructedCoursesNestedInput
   user?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   modules?: Prisma.ModuleUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutCourseNestedInput
 }
@@ -1634,6 +1753,8 @@ export type CourseUncheckedUpdateWithoutLessonsInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1644,6 +1765,7 @@ export type CourseUncheckedUpdateWithoutLessonsInput = {
   instructorId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   modules?: Prisma.ModuleUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCourseNestedInput
 }
@@ -1665,6 +1787,8 @@ export type CourseCreateWithoutReviewsInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1675,6 +1799,7 @@ export type CourseCreateWithoutReviewsInput = {
   instructor: Prisma.UserCreateNestedOneWithoutInstructedCoursesInput
   user?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   modules?: Prisma.ModuleCreateNestedManyWithoutCourseInput
   lessons?: Prisma.LessonCreateNestedManyWithoutCourseInput
 }
@@ -1696,6 +1821,8 @@ export type CourseUncheckedCreateWithoutReviewsInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1706,6 +1833,7 @@ export type CourseUncheckedCreateWithoutReviewsInput = {
   instructorId: string
   userId?: string | null
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   modules?: Prisma.ModuleUncheckedCreateNestedManyWithoutCourseInput
   lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutCourseInput
 }
@@ -1743,6 +1871,8 @@ export type CourseUpdateWithoutReviewsInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1753,6 +1883,7 @@ export type CourseUpdateWithoutReviewsInput = {
   instructor?: Prisma.UserUpdateOneRequiredWithoutInstructedCoursesNestedInput
   user?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   modules?: Prisma.ModuleUpdateManyWithoutCourseNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutCourseNestedInput
 }
@@ -1774,6 +1905,160 @@ export type CourseUncheckedUpdateWithoutReviewsInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instructorId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
+  modules?: Prisma.ModuleUncheckedUpdateManyWithoutCourseNestedInput
+  lessons?: Prisma.LessonUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutPaymentsInput = {
+  id?: string
+  slug: string
+  title: string
+  description: string
+  contentType?: $Enums.ContentType
+  category: string
+  level?: $Enums.CourseLevel
+  tags?: Prisma.CourseCreatetagsInput | string[]
+  phases?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  demoUrl?: string | null
+  starterRepoUrl?: string | null
+  githubUrl?: string | null
+  techStack?: Prisma.CourseCreatetechStackInput | string[]
+  prerequisites?: string | null
+  deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
+  durationMinutes?: number | null
+  imageUrl?: string | null
+  showUnassignedHeader?: boolean
+  status?: $Enums.CourseStatus
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instructor: Prisma.UserCreateNestedOneWithoutInstructedCoursesInput
+  user?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  modules?: Prisma.ModuleCreateNestedManyWithoutCourseInput
+  lessons?: Prisma.LessonCreateNestedManyWithoutCourseInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutPaymentsInput = {
+  id?: string
+  slug: string
+  title: string
+  description: string
+  contentType?: $Enums.ContentType
+  category: string
+  level?: $Enums.CourseLevel
+  tags?: Prisma.CourseCreatetagsInput | string[]
+  phases?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  demoUrl?: string | null
+  starterRepoUrl?: string | null
+  githubUrl?: string | null
+  techStack?: Prisma.CourseCreatetechStackInput | string[]
+  prerequisites?: string | null
+  deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
+  durationMinutes?: number | null
+  imageUrl?: string | null
+  showUnassignedHeader?: boolean
+  status?: $Enums.CourseStatus
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instructorId: string
+  userId?: string | null
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  modules?: Prisma.ModuleUncheckedCreateNestedManyWithoutCourseInput
+  lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutCourseInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutPaymentsInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPaymentsInput, Prisma.CourseUncheckedCreateWithoutPaymentsInput>
+}
+
+export type CourseUpsertWithoutPaymentsInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutPaymentsInput, Prisma.CourseUncheckedUpdateWithoutPaymentsInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPaymentsInput, Prisma.CourseUncheckedCreateWithoutPaymentsInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutPaymentsInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutPaymentsInput, Prisma.CourseUncheckedUpdateWithoutPaymentsInput>
+}
+
+export type CourseUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  contentType?: Prisma.EnumContentTypeFieldUpdateOperationsInput | $Enums.ContentType
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  level?: Prisma.EnumCourseLevelFieldUpdateOperationsInput | $Enums.CourseLevel
+  tags?: Prisma.CourseUpdatetagsInput | string[]
+  phases?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  demoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterRepoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  techStack?: Prisma.CourseUpdatetechStackInput | string[]
+  prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instructor?: Prisma.UserUpdateOneRequiredWithoutInstructedCoursesNestedInput
+  user?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  modules?: Prisma.ModuleUpdateManyWithoutCourseNestedInput
+  lessons?: Prisma.LessonUpdateManyWithoutCourseNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  contentType?: Prisma.EnumContentTypeFieldUpdateOperationsInput | $Enums.ContentType
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  level?: Prisma.EnumCourseLevelFieldUpdateOperationsInput | $Enums.CourseLevel
+  tags?: Prisma.CourseUpdatetagsInput | string[]
+  phases?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  demoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  starterRepoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  techStack?: Prisma.CourseUpdatetechStackInput | string[]
+  prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1786,6 +2071,7 @@ export type CourseUncheckedUpdateWithoutReviewsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   modules?: Prisma.ModuleUncheckedUpdateManyWithoutCourseNestedInput
   lessons?: Prisma.LessonUncheckedUpdateManyWithoutCourseNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateManyUserInput = {
@@ -1805,6 +2091,8 @@ export type CourseCreateManyUserInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1832,6 +2120,8 @@ export type CourseCreateManyInstructorInput = {
   prerequisites?: string | null
   deliverables?: Prisma.CourseCreatedeliverablesInput | string[]
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: string | null
+  stripePriceId?: string | null
   durationMinutes?: number | null
   imageUrl?: string | null
   showUnassignedHeader?: boolean
@@ -1859,6 +2149,8 @@ export type CourseUpdateWithoutUserInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1868,6 +2160,7 @@ export type CourseUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instructor?: Prisma.UserUpdateOneRequiredWithoutInstructedCoursesNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   modules?: Prisma.ModuleUpdateManyWithoutCourseNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutCourseNestedInput
@@ -1890,6 +2183,8 @@ export type CourseUncheckedUpdateWithoutUserInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1899,6 +2194,7 @@ export type CourseUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instructorId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   modules?: Prisma.ModuleUncheckedUpdateManyWithoutCourseNestedInput
   lessons?: Prisma.LessonUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -1921,6 +2217,8 @@ export type CourseUncheckedUpdateManyWithoutUserInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1948,6 +2246,8 @@ export type CourseUpdateWithoutInstructorInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1957,6 +2257,7 @@ export type CourseUpdateWithoutInstructorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   modules?: Prisma.ModuleUpdateManyWithoutCourseNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutCourseNestedInput
@@ -1979,6 +2280,8 @@ export type CourseUncheckedUpdateWithoutInstructorInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1988,6 +2291,7 @@ export type CourseUncheckedUpdateWithoutInstructorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   modules?: Prisma.ModuleUncheckedUpdateManyWithoutCourseNestedInput
   lessons?: Prisma.LessonUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -2010,6 +2314,8 @@ export type CourseUncheckedUpdateManyWithoutInstructorInput = {
   prerequisites?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliverables?: Prisma.CourseUpdatedeliverablesInput | string[]
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stripeProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   showUnassignedHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2027,6 +2333,7 @@ export type CourseUncheckedUpdateManyWithoutInstructorInput = {
 
 export type CourseCountOutputType = {
   enrollments: number
+  payments: number
   modules: number
   lessons: number
   reviews: number
@@ -2034,6 +2341,7 @@ export type CourseCountOutputType = {
 
 export type CourseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollments?: boolean | CourseCountOutputTypeCountEnrollmentsArgs
+  payments?: boolean | CourseCountOutputTypeCountPaymentsArgs
   modules?: boolean | CourseCountOutputTypeCountModulesArgs
   lessons?: boolean | CourseCountOutputTypeCountLessonsArgs
   reviews?: boolean | CourseCountOutputTypeCountReviewsArgs
@@ -2054,6 +2362,13 @@ export type CourseCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exten
  */
 export type CourseCountOutputTypeCountEnrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.EnrollmentWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentWhereInput
 }
 
 /**
@@ -2095,6 +2410,8 @@ export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   prerequisites?: boolean
   deliverables?: boolean
   price?: boolean
+  stripeProductId?: boolean
+  stripePriceId?: boolean
   durationMinutes?: boolean
   imageUrl?: boolean
   showUnassignedHeader?: boolean
@@ -2107,6 +2424,7 @@ export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   instructor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   user?: boolean | Prisma.Course$userArgs<ExtArgs>
   enrollments?: boolean | Prisma.Course$enrollmentsArgs<ExtArgs>
+  payments?: boolean | Prisma.Course$paymentsArgs<ExtArgs>
   modules?: boolean | Prisma.Course$modulesArgs<ExtArgs>
   lessons?: boolean | Prisma.Course$lessonsArgs<ExtArgs>
   reviews?: boolean | Prisma.Course$reviewsArgs<ExtArgs>
@@ -2130,6 +2448,8 @@ export type CourseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   prerequisites?: boolean
   deliverables?: boolean
   price?: boolean
+  stripeProductId?: boolean
+  stripePriceId?: boolean
   durationMinutes?: boolean
   imageUrl?: boolean
   showUnassignedHeader?: boolean
@@ -2160,6 +2480,8 @@ export type CourseSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   prerequisites?: boolean
   deliverables?: boolean
   price?: boolean
+  stripeProductId?: boolean
+  stripePriceId?: boolean
   durationMinutes?: boolean
   imageUrl?: boolean
   showUnassignedHeader?: boolean
@@ -2190,6 +2512,8 @@ export type CourseSelectScalar = {
   prerequisites?: boolean
   deliverables?: boolean
   price?: boolean
+  stripeProductId?: boolean
+  stripePriceId?: boolean
   durationMinutes?: boolean
   imageUrl?: boolean
   showUnassignedHeader?: boolean
@@ -2201,11 +2525,12 @@ export type CourseSelectScalar = {
   userId?: boolean
 }
 
-export type CourseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "description" | "contentType" | "category" | "level" | "tags" | "phases" | "demoUrl" | "starterRepoUrl" | "githubUrl" | "techStack" | "prerequisites" | "deliverables" | "price" | "durationMinutes" | "imageUrl" | "showUnassignedHeader" | "status" | "publishedAt" | "createdAt" | "updatedAt" | "instructorId" | "userId", ExtArgs["result"]["course"]>
+export type CourseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "description" | "contentType" | "category" | "level" | "tags" | "phases" | "demoUrl" | "starterRepoUrl" | "githubUrl" | "techStack" | "prerequisites" | "deliverables" | "price" | "stripeProductId" | "stripePriceId" | "durationMinutes" | "imageUrl" | "showUnassignedHeader" | "status" | "publishedAt" | "createdAt" | "updatedAt" | "instructorId" | "userId", ExtArgs["result"]["course"]>
 export type CourseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   instructor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   user?: boolean | Prisma.Course$userArgs<ExtArgs>
   enrollments?: boolean | Prisma.Course$enrollmentsArgs<ExtArgs>
+  payments?: boolean | Prisma.Course$paymentsArgs<ExtArgs>
   modules?: boolean | Prisma.Course$modulesArgs<ExtArgs>
   lessons?: boolean | Prisma.Course$lessonsArgs<ExtArgs>
   reviews?: boolean | Prisma.Course$reviewsArgs<ExtArgs>
@@ -2226,6 +2551,7 @@ export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     instructor: Prisma.$UserPayload<ExtArgs>
     user: Prisma.$UserPayload<ExtArgs> | null
     enrollments: Prisma.$EnrollmentPayload<ExtArgs>[]
+    payments: Prisma.$PaymentPayload<ExtArgs>[]
     modules: Prisma.$ModulePayload<ExtArgs>[]
     lessons: Prisma.$LessonPayload<ExtArgs>[]
     reviews: Prisma.$ReviewPayload<ExtArgs>[]
@@ -2247,6 +2573,8 @@ export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     prerequisites: string | null
     deliverables: string[]
     price: runtime.Decimal
+    stripeProductId: string | null
+    stripePriceId: string | null
     durationMinutes: number | null
     imageUrl: string | null
     showUnassignedHeader: boolean
@@ -2653,6 +2981,7 @@ export interface Prisma__CourseClient<T, Null = never, ExtArgs extends runtime.T
   instructor<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.Course$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   enrollments<T extends Prisma.Course$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  payments<T extends Prisma.Course$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   modules<T extends Prisma.Course$modulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$modulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ModulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lessons<T extends Prisma.Course$lessonsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$lessonsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviews<T extends Prisma.Course$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2701,6 +3030,8 @@ export interface CourseFieldRefs {
   readonly prerequisites: Prisma.FieldRef<"Course", 'String'>
   readonly deliverables: Prisma.FieldRef<"Course", 'String[]'>
   readonly price: Prisma.FieldRef<"Course", 'Decimal'>
+  readonly stripeProductId: Prisma.FieldRef<"Course", 'String'>
+  readonly stripePriceId: Prisma.FieldRef<"Course", 'String'>
   readonly durationMinutes: Prisma.FieldRef<"Course", 'Int'>
   readonly imageUrl: Prisma.FieldRef<"Course", 'String'>
   readonly showUnassignedHeader: Prisma.FieldRef<"Course", 'Boolean'>
@@ -3146,6 +3477,30 @@ export type Course$enrollmentsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.EnrollmentScalarFieldEnum | Prisma.EnrollmentScalarFieldEnum[]
+}
+
+/**
+ * Course.payments
+ */
+export type Course$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Payment
+   */
+  select?: Prisma.PaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Payment
+   */
+  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentInclude<ExtArgs> | null
+  where?: Prisma.PaymentWhereInput
+  orderBy?: Prisma.PaymentOrderByWithRelationInput | Prisma.PaymentOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
 }
 
 /**

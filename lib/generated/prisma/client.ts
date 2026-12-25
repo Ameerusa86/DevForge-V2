@@ -224,3 +224,18 @@ export type Conversation = Prisma.ConversationModel
  * 
  */
 export type DirectMessage = Prisma.DirectMessageModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
+/**
+ * Model Subscription
+ * 
+ */
+export type Subscription = Prisma.SubscriptionModel
+/**
+ * Model WebhookEvent
+ * 
+ */
+export type WebhookEvent = Prisma.WebhookEventModel

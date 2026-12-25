@@ -133,27 +133,19 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    const revenueData = await prisma.enrollment.findMany({
-      select: {
-        course: {
-          select: {
-            price: true,
-          },
-        },
-        createdAt: true,
-      },
-      where: {
-        ...enrollmentCourseWhere,
-        createdAt: {
-          gte: startDate,
-        },
-      },
+    const paymentWhere: Prisma.PaymentWhereInput = {
+      status: "PAID",
+      createdAt: { gte: startDate },
+      ...(typeFilter !== "ALL" ? { course: { contentType: typeFilter } } : {}),
+    };
+
+    const paymentAggregate = await prisma.payment.aggregate({
+      where: paymentWhere,
+      _sum: { amountCents: true },
+      _count: true,
     });
 
-    const totalRevenue = revenueData.reduce(
-      (sum, enrollment) => sum + Number(enrollment.course.price),
-      0,
-    );
+    const totalRevenue = (paymentAggregate._sum.amountCents ?? 0) / 100;
 
     const recentUsers = await prisma.user.count({
       where: {

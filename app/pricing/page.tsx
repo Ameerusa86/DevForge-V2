@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Sparkles, X, HelpCircle, ShieldCheck, Mail, ArrowRight } from "lucide-react";
+import { Check, Sparkles, X, HelpCircle, ShieldCheck, Mail, ArrowRight, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { authClient } from "@/lib/auth-client";
 
 import {
   MarketingPublicFooter,
@@ -32,8 +34,11 @@ interface PricingPlan {
 }
 
 export default function PricingPage() {
+  const { data: session } = authClient.useSession();
   const [plans, setPlans] = useState<PricingPlan[]>([]);
   const [loading, setLoading] = useState(true);
+  const [checkingOutPlanId, setCheckingOutPlanId] = useState<string | null>(null);
+  const [openingPortal, setOpeningPortal] = useState(false);
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -52,6 +57,80 @@ export default function PricingPage() {
 
     fetchPlans();
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("checkout") === "canceled") {
+      toast.info("Checkout canceled — you were not charged.");
+      params.delete("checkout");
+      const next = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${next ? `?${next}` : ""}`,
+      );
+    }
+  }, []);
+
+  const handlePlanCheckout = async (plan: PricingPlan) => {
+    if (!session?.user?.id) {
+      window.location.href = `/login?callbackURL=${encodeURIComponent("/pricing")}`;
+      return;
+    }
+
+    setCheckingOutPlanId(plan.id);
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pricingPlanId: plan.id }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to start checkout");
+      }
+
+      if (data.url) {
+        window.location.href = data.url;
+        return;
+      }
+
+      if (data.bypassed) {
+        toast.success(
+          data.message || "Your account already has full access — no payment required.",
+        );
+        if (data.redirectUrl) {
+          window.location.href = data.redirectUrl;
+        }
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to start checkout",
+      );
+    } finally {
+      setCheckingOutPlanId(null);
+    }
+  };
+
+  const handleManageBilling = async () => {
+    setOpeningPortal(true);
+    try {
+      const response = await fetch("/api/billing/portal", { method: "POST" });
+      const data = await response.json();
+      if (!response.ok || !data.url) {
+        throw new Error(data.error || "No billing portal available yet.");
+      }
+      window.location.href = data.url;
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to open billing portal",
+      );
+    } finally {
+      setOpeningPortal(false);
+    }
+  };
 
   const formatPrice = (price: number, currency: string) => {
     if (currency === "USD") return `$${price}`;
@@ -93,6 +172,21 @@ export default function PricingPage() {
               <p className="max-w-xl text-base text-muted-foreground font-semibold leading-relaxed">
                 Choose the plan that fits your learning pace and team size. No hidden fees, no surprise add-ons, and a clear path to career growth.
               </p>
+              {session?.user?.id ? (
+                <div>
+                  <button
+                    type="button"
+                    onClick={handleManageBilling}
+                    disabled={openingPortal}
+                    className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-xs font-bold text-foreground hover:border-[#ff6636]/50 hover:text-[#ff6636] transition-colors disabled:opacity-60"
+                  >
+                    {openingPortal ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : null}
+                    Manage Billing &amp; Invoices
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
         </section>
@@ -194,7 +288,27 @@ export default function PricingPage() {
                     </div>
 
                     <div className="mt-8 pt-4">
-                      {plan.buttonLink ? (
+                      {plan.price > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => handlePlanCheckout(plan)}
+                          disabled={checkingOutPlanId === plan.id}
+                          className={`flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-xs font-extrabold uppercase tracking-widest transition-all duration-200 disabled:opacity-60 ${
+                            plan.isPopular
+                              ? "bg-[#ff6636] text-white hover:bg-[#e95a2b] shadow-md hover:shadow-lg shadow-[#ff6636]/10"
+                              : "border border-border bg-card text-foreground hover:border-[#ff6636]/50 hover:bg-[#ff6636]/5 hover:text-[#ff6636]"
+                          }`}
+                        >
+                          {checkingOutPlanId === plan.id ? (
+                            <>
+                              <Loader2 className="size-3.5 animate-spin" />
+                              Redirecting...
+                            </>
+                          ) : (
+                            plan.buttonText
+                          )}
+                        </button>
+                      ) : plan.buttonLink ? (
                         <Link
                           href={plan.buttonLink}
                           className={`flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-xs font-extrabold uppercase tracking-widest transition-all duration-200 ${
@@ -206,8 +320,8 @@ export default function PricingPage() {
                           {plan.buttonText}
                         </Link>
                       ) : (
-                        <button
-                          type="button"
+                        <Link
+                          href="/courses"
                           className={`flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-xs font-extrabold uppercase tracking-widest transition-all duration-200 ${
                             plan.isPopular
                               ? "bg-[#ff6636] text-white hover:bg-[#e95a2b] shadow-md hover:shadow-lg shadow-[#ff6636]/10"
@@ -215,7 +329,7 @@ export default function PricingPage() {
                           }`}
                         >
                           {plan.buttonText}
-                        </button>
+                        </Link>
                       )}
                     </div>
                   </article>

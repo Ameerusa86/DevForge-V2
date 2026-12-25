@@ -78,6 +78,8 @@ export interface CourseDetail {
   hasStarterRepo?: boolean;
   hasGithubRepo?: boolean;
   repoAccessLocked?: boolean;
+  isOwner?: boolean;
+  hasSubscription?: boolean;
   techStack?: string[];
   prerequisites?: string | null;
   deliverables?: string[];
@@ -321,9 +323,135 @@ export function CourseDetailClient({ course }: { course: CourseDetail }) {
     void loadMyReview();
   }, [course.id, reviewRefreshTrigger, session?.user?.id]);
 
+  const isOwner = Boolean(course.isOwner);
+  const hasSubscription = Boolean(course.hasSubscription);
+  const requiresPaidCheckout =
+    course.price > 0 && !isOwner && !hasSubscription;
+
+  const refreshRepoAccess = async () => {
+    if (!isProject) return;
+    try {
+      const refreshed = await fetch(`/api/projects/${course.slug}`, {
+        cache: "no-store",
+      });
+      if (refreshed.ok) {
+        const refreshedData = await refreshed.json();
+        setStarterRepoUrl(refreshedData.starterRepoUrl ?? null);
+        setGithubUrl(refreshedData.githubUrl ?? null);
+        setRepoAccessLocked(Boolean(refreshedData.repoAccessLocked));
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const checkoutState = params.get("checkout");
+    if (!checkoutState) return;
+
+    if (checkoutState === "canceled") {
+      toast.info("Checkout canceled — you were not charged.");
+      params.delete("checkout");
+      params.delete("session_id");
+      const next = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${next ? `?${next}` : ""}`,
+      );
+      return;
+    }
+
+    if (checkoutState === "success") {
+      toast.success("Payment received! Confirming your access...");
+      let cancelled = false;
+      const pollForEnrollment = async () => {
+        for (let attempt = 0; attempt < 6 && !cancelled; attempt += 1) {
+          try {
+            const res = await fetch("/api/enrollments", { cache: "no-store" });
+            if (res.ok) {
+              const enrollments = await res.json();
+              const found = enrollments.find(
+                (item: { course: { id: string } }) =>
+                  item.course.id === course.id,
+              );
+              if (found) {
+                setIsEnrolled(true);
+                await refreshRepoAccess();
+                toast.success(
+                  isProject
+                    ? "Project tutorial unlocked!"
+                    : "Course unlocked! You can start learning now.",
+                );
+                break;
+              }
+            }
+          } catch {
+            // retry briefly while webhook completes
+          }
+          await new Promise((r) => setTimeout(r, 1200));
+        }
+        if (!cancelled) {
+          params.delete("checkout");
+          params.delete("session_id");
+          const next = params.toString();
+          window.history.replaceState(
+            null,
+            "",
+            `${window.location.pathname}${next ? `?${next}` : ""}`,
+          );
+        }
+      };
+      void pollForEnrollment();
+      return () => {
+        cancelled = true;
+      };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [course.id]);
+
   const handleEnroll = async () => {
+    if (!session?.user?.id) {
+      window.location.href = `/login?callbackURL=${encodeURIComponent(window.location.pathname)}`;
+      return;
+    }
+
     setEnrolling(true);
     try {
+      // Paid courses for non-owners / non-subscribers go through Stripe Checkout
+      if (requiresPaidCheckout) {
+        const res = await fetch("/api/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ courseId: course.id }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to start checkout");
+        }
+
+        if (data.url) {
+          window.location.href = data.url;
+          return;
+        }
+
+        if (data.bypassed) {
+          setIsEnrolled(true);
+          toast.success(
+            isProject
+              ? "Project tutorial unlocked!"
+              : "Course unlocked!",
+          );
+          await refreshRepoAccess();
+          return;
+        }
+
+        throw new Error("Could not redirect to checkout.");
+      }
+
       const res = await fetch("/api/enrollments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -338,27 +466,15 @@ export function CourseDetailClient({ course }: { course: CourseDetail }) {
       await res.json();
       setIsEnrolled(true);
       toast.success(
-        isProject
-          ? "Successfully enrolled in project tutorial!"
-          : "Successfully enrolled in course!",
+        isOwner
+          ? `Owner access enabled for this ${itemNoun}!`
+          : isProject
+            ? "Successfully enrolled in project tutorial!"
+            : "Successfully enrolled in course!",
       );
 
       // Re-fetch project payload so server-gated repo links unlock immediately
-      if (isProject) {
-        try {
-          const refreshed = await fetch(`/api/projects/${course.slug}`, {
-            cache: "no-store",
-          });
-          if (refreshed.ok) {
-            const refreshedData = await refreshed.json();
-            setStarterRepoUrl(refreshedData.starterRepoUrl ?? null);
-            setGithubUrl(refreshedData.githubUrl ?? null);
-            setRepoAccessLocked(Boolean(refreshedData.repoAccessLocked));
-          }
-        } catch {
-          // ignore
-        }
-      }
+      await refreshRepoAccess();
     } catch (error) {
       console.error("Enrollment error:", error);
       toast.error(
@@ -751,7 +867,15 @@ export function CourseDetailClient({ course }: { course: CourseDetail }) {
                             disabled={enrolling}
                             className="rounded-xl bg-[#ff6636] hover:bg-[#e95a2b] text-white font-bold text-xs shrink-0"
                           >
-                            {enrolling ? "Enrolling..." : "Enroll to Unlock"}
+                            {enrolling
+                              ? requiresPaidCheckout
+                                ? "Redirecting..."
+                                : "Enrolling..."
+                              : isOwner
+                                ? "Unlock as Owner"
+                                : requiresPaidCheckout
+                                  ? `Buy to Unlock (${formatPrice(course.price)})`
+                                  : "Enroll to Unlock"}
                           </Button>
                         </div>
                       ) : (
@@ -1179,9 +1303,20 @@ export function CourseDetailClient({ course }: { course: CourseDetail }) {
                   </div>
 
                   <p className="mt-4 text-xs leading-relaxed text-muted-foreground font-medium">
-                    By {course.instructor}. Enroll to track progress, return to
-                    lessons anytime, and keep this {itemNoun} in your dashboard.
+                    By {course.instructor}.{" "}
+                    {isOwner
+                      ? `You are signed in as the owner — full access is free for your account.`
+                      : hasSubscription && course.price > 0
+                        ? `Included with your active subscription. Start learning anytime.`
+                        : `Enroll to track progress, return to lessons anytime, and keep this ${itemNoun} in your dashboard.`}
                   </p>
+
+                  {isOwner ? (
+                    <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                      <CheckCircle2 className="size-3.5" />
+                      Owner Access &mdash; No Payment Required
+                    </div>
+                  ) : null}
 
                   <div className="mt-6">
                     {isEnrolled ? (
@@ -1208,10 +1343,18 @@ export function CourseDetailClient({ course }: { course: CourseDetail }) {
                         disabled={enrolling}
                       >
                         {enrolling
-                          ? "Enrolling..."
-                          : isProject
-                            ? "Start Project"
-                            : "Enroll now"}
+                          ? requiresPaidCheckout
+                            ? "Redirecting to checkout..."
+                            : "Enrolling..."
+                          : isOwner
+                            ? "Start Learning (Owner Free)"
+                            : hasSubscription && course.price > 0
+                              ? "Start with Subscription"
+                              : requiresPaidCheckout
+                                ? `Buy for ${formatPrice(course.price)}`
+                                : isProject
+                                  ? "Start Project"
+                                  : "Enroll now"}
                       </Button>
                     )}
                   </div>

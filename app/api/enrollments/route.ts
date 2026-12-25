@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { hasActiveSubscription, isOwnerOrPrivilegedUser } from "@/lib/access";
 import {
   notifyUserEnrolled,
   createNotification,
@@ -9,7 +10,7 @@ import {
 import { sendEnrollmentReceiptEmail } from "@/lib/email";
 import { NextRequest, NextResponse } from "next/server";
 
-// POST /api/enrollments - Enroll in a course or project tutorial
+// POST /api/enrollments - Enroll in a free course/project (or bypass for owner / active subscriber)
 export async function POST(request: NextRequest) {
   try {
     const session = await auth.api.getSession({
@@ -33,14 +34,38 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const existingEnrollment = await prisma.enrollment.findUnique({
-      where: {
-        userId_courseId: {
-          userId: session.user.id,
-          courseId,
+    const [course, dbUser, existingEnrollment] = await Promise.all([
+      prisma.course.findUnique({
+        where: { id: courseId },
+        select: {
+          id: true,
+          title: true,
+          price: true,
+          status: true,
+          contentType: true,
+          instructorId: true,
         },
-      },
-    });
+      }),
+      prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { id: true, role: true, email: true },
+      }),
+      prisma.enrollment.findUnique({
+        where: {
+          userId_courseId: {
+            userId: session.user.id,
+            courseId,
+          },
+        },
+      }),
+    ]);
+
+    if (!course || course.status !== "PUBLISHED") {
+      return NextResponse.json(
+        { error: "Course or project tutorial not found" },
+        { status: 404 },
+      );
+    }
 
     if (existingEnrollment) {
       return NextResponse.json(
@@ -49,11 +74,33 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const priceNum = Number(course.price);
+    const isFree = !Number.isFinite(priceNum) || priceNum <= 0;
+    const isOwner = isOwnerOrPrivilegedUser(dbUser, course.instructorId);
+
+    let enrollmentSource: "FREE" | "OWNER" | "SUBSCRIPTION" = "FREE";
+    if (!isFree) {
+      if (isOwner) {
+        enrollmentSource = "OWNER";
+      } else if (await hasActiveSubscription(session.user.id)) {
+        enrollmentSource = "SUBSCRIPTION";
+      } else {
+        return NextResponse.json(
+          {
+            error: "Purchase required to enroll in this paid item.",
+            requiresPayment: true,
+          },
+          { status: 402 },
+        );
+      }
+    }
+
     const enrollment = await prisma.enrollment.create({
       data: {
         userId: session.user.id,
         courseId,
         progress: 0,
+        source: enrollmentSource,
       },
       include: {
         course: {

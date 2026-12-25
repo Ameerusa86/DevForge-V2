@@ -48,6 +48,7 @@ export type PricingPlanMinAggregateOutputType = {
   order: number | null
   buttonText: string | null
   buttonLink: string | null
+  stripePriceId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -64,6 +65,7 @@ export type PricingPlanMaxAggregateOutputType = {
   order: number | null
   buttonText: string | null
   buttonLink: string | null
+  stripePriceId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -80,6 +82,7 @@ export type PricingPlanCountAggregateOutputType = {
   order: number
   buttonText: number
   buttonLink: number
+  stripePriceId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -108,6 +111,7 @@ export type PricingPlanMinAggregateInputType = {
   order?: true
   buttonText?: true
   buttonLink?: true
+  stripePriceId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -124,6 +128,7 @@ export type PricingPlanMaxAggregateInputType = {
   order?: true
   buttonText?: true
   buttonLink?: true
+  stripePriceId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -140,6 +145,7 @@ export type PricingPlanCountAggregateInputType = {
   order?: true
   buttonText?: true
   buttonLink?: true
+  stripePriceId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -243,6 +249,7 @@ export type PricingPlanGroupByOutputType = {
   order: number
   buttonText: string
   buttonLink: string | null
+  stripePriceId: string | null
   createdAt: Date
   updatedAt: Date
   _count: PricingPlanCountAggregateOutputType | null
@@ -282,9 +289,12 @@ export type PricingPlanWhereInput = {
   order?: Prisma.IntFilter<"PricingPlan"> | number
   buttonText?: Prisma.StringFilter<"PricingPlan"> | string
   buttonLink?: Prisma.StringNullableFilter<"PricingPlan"> | string | null
+  stripePriceId?: Prisma.StringNullableFilter<"PricingPlan"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PricingPlan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PricingPlan"> | Date | string
   features?: Prisma.PricingFeatureListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
+  subscriptions?: Prisma.SubscriptionListRelationFilter
 }
 
 export type PricingPlanOrderByWithRelationInput = {
@@ -299,9 +309,12 @@ export type PricingPlanOrderByWithRelationInput = {
   order?: Prisma.SortOrder
   buttonText?: Prisma.SortOrder
   buttonLink?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripePriceId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   features?: Prisma.PricingFeatureOrderByRelationAggregateInput
+  payments?: Prisma.PaymentOrderByRelationAggregateInput
+  subscriptions?: Prisma.SubscriptionOrderByRelationAggregateInput
 }
 
 export type PricingPlanWhereUniqueInput = Prisma.AtLeast<{
@@ -319,9 +332,12 @@ export type PricingPlanWhereUniqueInput = Prisma.AtLeast<{
   order?: Prisma.IntFilter<"PricingPlan"> | number
   buttonText?: Prisma.StringFilter<"PricingPlan"> | string
   buttonLink?: Prisma.StringNullableFilter<"PricingPlan"> | string | null
+  stripePriceId?: Prisma.StringNullableFilter<"PricingPlan"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PricingPlan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PricingPlan"> | Date | string
   features?: Prisma.PricingFeatureListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
+  subscriptions?: Prisma.SubscriptionListRelationFilter
 }, "id">
 
 export type PricingPlanOrderByWithAggregationInput = {
@@ -336,6 +352,7 @@ export type PricingPlanOrderByWithAggregationInput = {
   order?: Prisma.SortOrder
   buttonText?: Prisma.SortOrder
   buttonLink?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripePriceId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PricingPlanCountOrderByAggregateInput
@@ -360,6 +377,7 @@ export type PricingPlanScalarWhereWithAggregatesInput = {
   order?: Prisma.IntWithAggregatesFilter<"PricingPlan"> | number
   buttonText?: Prisma.StringWithAggregatesFilter<"PricingPlan"> | string
   buttonLink?: Prisma.StringNullableWithAggregatesFilter<"PricingPlan"> | string | null
+  stripePriceId?: Prisma.StringNullableWithAggregatesFilter<"PricingPlan"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PricingPlan"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PricingPlan"> | Date | string
 }
@@ -376,9 +394,12 @@ export type PricingPlanCreateInput = {
   order?: number
   buttonText?: string
   buttonLink?: string | null
+  stripePriceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   features?: Prisma.PricingFeatureCreateNestedManyWithoutPlanInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutPricingPlanInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutPricingPlanInput
 }
 
 export type PricingPlanUncheckedCreateInput = {
@@ -393,9 +414,12 @@ export type PricingPlanUncheckedCreateInput = {
   order?: number
   buttonText?: string
   buttonLink?: string | null
+  stripePriceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   features?: Prisma.PricingFeatureUncheckedCreateNestedManyWithoutPlanInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutPricingPlanInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutPricingPlanInput
 }
 
 export type PricingPlanUpdateInput = {
@@ -410,9 +434,12 @@ export type PricingPlanUpdateInput = {
   order?: Prisma.IntFieldUpdateOperationsInput | number
   buttonText?: Prisma.StringFieldUpdateOperationsInput | string
   buttonLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   features?: Prisma.PricingFeatureUpdateManyWithoutPlanNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutPricingPlanNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutPricingPlanNestedInput
 }
 
 export type PricingPlanUncheckedUpdateInput = {
@@ -427,9 +454,12 @@ export type PricingPlanUncheckedUpdateInput = {
   order?: Prisma.IntFieldUpdateOperationsInput | number
   buttonText?: Prisma.StringFieldUpdateOperationsInput | string
   buttonLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   features?: Prisma.PricingFeatureUncheckedUpdateManyWithoutPlanNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutPricingPlanNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutPricingPlanNestedInput
 }
 
 export type PricingPlanCreateManyInput = {
@@ -444,6 +474,7 @@ export type PricingPlanCreateManyInput = {
   order?: number
   buttonText?: string
   buttonLink?: string | null
+  stripePriceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -460,6 +491,7 @@ export type PricingPlanUpdateManyMutationInput = {
   order?: Prisma.IntFieldUpdateOperationsInput | number
   buttonText?: Prisma.StringFieldUpdateOperationsInput | string
   buttonLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -476,6 +508,7 @@ export type PricingPlanUncheckedUpdateManyInput = {
   order?: Prisma.IntFieldUpdateOperationsInput | number
   buttonText?: Prisma.StringFieldUpdateOperationsInput | string
   buttonLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -492,6 +525,7 @@ export type PricingPlanCountOrderByAggregateInput = {
   order?: Prisma.SortOrder
   buttonText?: Prisma.SortOrder
   buttonLink?: Prisma.SortOrder
+  stripePriceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -513,6 +547,7 @@ export type PricingPlanMaxOrderByAggregateInput = {
   order?: Prisma.SortOrder
   buttonText?: Prisma.SortOrder
   buttonLink?: Prisma.SortOrder
+  stripePriceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -529,6 +564,7 @@ export type PricingPlanMinOrderByAggregateInput = {
   order?: Prisma.SortOrder
   buttonText?: Prisma.SortOrder
   buttonLink?: Prisma.SortOrder
+  stripePriceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -541,6 +577,11 @@ export type PricingPlanSumOrderByAggregateInput = {
 export type PricingPlanScalarRelationFilter = {
   is?: Prisma.PricingPlanWhereInput
   isNot?: Prisma.PricingPlanWhereInput
+}
+
+export type PricingPlanNullableScalarRelationFilter = {
+  is?: Prisma.PricingPlanWhereInput | null
+  isNot?: Prisma.PricingPlanWhereInput | null
 }
 
 export type FloatFieldUpdateOperationsInput = {
@@ -565,6 +606,38 @@ export type PricingPlanUpdateOneRequiredWithoutFeaturesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PricingPlanUpdateToOneWithWhereWithoutFeaturesInput, Prisma.PricingPlanUpdateWithoutFeaturesInput>, Prisma.PricingPlanUncheckedUpdateWithoutFeaturesInput>
 }
 
+export type PricingPlanCreateNestedOneWithoutPaymentsInput = {
+  create?: Prisma.XOR<Prisma.PricingPlanCreateWithoutPaymentsInput, Prisma.PricingPlanUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.PricingPlanCreateOrConnectWithoutPaymentsInput
+  connect?: Prisma.PricingPlanWhereUniqueInput
+}
+
+export type PricingPlanUpdateOneWithoutPaymentsNestedInput = {
+  create?: Prisma.XOR<Prisma.PricingPlanCreateWithoutPaymentsInput, Prisma.PricingPlanUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.PricingPlanCreateOrConnectWithoutPaymentsInput
+  upsert?: Prisma.PricingPlanUpsertWithoutPaymentsInput
+  disconnect?: Prisma.PricingPlanWhereInput | boolean
+  delete?: Prisma.PricingPlanWhereInput | boolean
+  connect?: Prisma.PricingPlanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PricingPlanUpdateToOneWithWhereWithoutPaymentsInput, Prisma.PricingPlanUpdateWithoutPaymentsInput>, Prisma.PricingPlanUncheckedUpdateWithoutPaymentsInput>
+}
+
+export type PricingPlanCreateNestedOneWithoutSubscriptionsInput = {
+  create?: Prisma.XOR<Prisma.PricingPlanCreateWithoutSubscriptionsInput, Prisma.PricingPlanUncheckedCreateWithoutSubscriptionsInput>
+  connectOrCreate?: Prisma.PricingPlanCreateOrConnectWithoutSubscriptionsInput
+  connect?: Prisma.PricingPlanWhereUniqueInput
+}
+
+export type PricingPlanUpdateOneWithoutSubscriptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.PricingPlanCreateWithoutSubscriptionsInput, Prisma.PricingPlanUncheckedCreateWithoutSubscriptionsInput>
+  connectOrCreate?: Prisma.PricingPlanCreateOrConnectWithoutSubscriptionsInput
+  upsert?: Prisma.PricingPlanUpsertWithoutSubscriptionsInput
+  disconnect?: Prisma.PricingPlanWhereInput | boolean
+  delete?: Prisma.PricingPlanWhereInput | boolean
+  connect?: Prisma.PricingPlanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PricingPlanUpdateToOneWithWhereWithoutSubscriptionsInput, Prisma.PricingPlanUpdateWithoutSubscriptionsInput>, Prisma.PricingPlanUncheckedUpdateWithoutSubscriptionsInput>
+}
+
 export type PricingPlanCreateWithoutFeaturesInput = {
   id?: string
   name: string
@@ -577,8 +650,11 @@ export type PricingPlanCreateWithoutFeaturesInput = {
   order?: number
   buttonText?: string
   buttonLink?: string | null
+  stripePriceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  payments?: Prisma.PaymentCreateNestedManyWithoutPricingPlanInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutPricingPlanInput
 }
 
 export type PricingPlanUncheckedCreateWithoutFeaturesInput = {
@@ -593,8 +669,11 @@ export type PricingPlanUncheckedCreateWithoutFeaturesInput = {
   order?: number
   buttonText?: string
   buttonLink?: string | null
+  stripePriceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutPricingPlanInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutPricingPlanInput
 }
 
 export type PricingPlanCreateOrConnectWithoutFeaturesInput = {
@@ -625,8 +704,11 @@ export type PricingPlanUpdateWithoutFeaturesInput = {
   order?: Prisma.IntFieldUpdateOperationsInput | number
   buttonText?: Prisma.StringFieldUpdateOperationsInput | string
   buttonLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payments?: Prisma.PaymentUpdateManyWithoutPricingPlanNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutPricingPlanNestedInput
 }
 
 export type PricingPlanUncheckedUpdateWithoutFeaturesInput = {
@@ -641,8 +723,195 @@ export type PricingPlanUncheckedUpdateWithoutFeaturesInput = {
   order?: Prisma.IntFieldUpdateOperationsInput | number
   buttonText?: Prisma.StringFieldUpdateOperationsInput | string
   buttonLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutPricingPlanNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutPricingPlanNestedInput
+}
+
+export type PricingPlanCreateWithoutPaymentsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  price: number
+  billingPeriod: string
+  currency?: string
+  isPopular?: boolean
+  isActive?: boolean
+  order?: number
+  buttonText?: string
+  buttonLink?: string | null
+  stripePriceId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  features?: Prisma.PricingFeatureCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutPricingPlanInput
+}
+
+export type PricingPlanUncheckedCreateWithoutPaymentsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  price: number
+  billingPeriod: string
+  currency?: string
+  isPopular?: boolean
+  isActive?: boolean
+  order?: number
+  buttonText?: string
+  buttonLink?: string | null
+  stripePriceId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  features?: Prisma.PricingFeatureUncheckedCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutPricingPlanInput
+}
+
+export type PricingPlanCreateOrConnectWithoutPaymentsInput = {
+  where: Prisma.PricingPlanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PricingPlanCreateWithoutPaymentsInput, Prisma.PricingPlanUncheckedCreateWithoutPaymentsInput>
+}
+
+export type PricingPlanUpsertWithoutPaymentsInput = {
+  update: Prisma.XOR<Prisma.PricingPlanUpdateWithoutPaymentsInput, Prisma.PricingPlanUncheckedUpdateWithoutPaymentsInput>
+  create: Prisma.XOR<Prisma.PricingPlanCreateWithoutPaymentsInput, Prisma.PricingPlanUncheckedCreateWithoutPaymentsInput>
+  where?: Prisma.PricingPlanWhereInput
+}
+
+export type PricingPlanUpdateToOneWithWhereWithoutPaymentsInput = {
+  where?: Prisma.PricingPlanWhereInput
+  data: Prisma.XOR<Prisma.PricingPlanUpdateWithoutPaymentsInput, Prisma.PricingPlanUncheckedUpdateWithoutPaymentsInput>
+}
+
+export type PricingPlanUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.FloatFieldUpdateOperationsInput | number
+  billingPeriod?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  buttonText?: Prisma.StringFieldUpdateOperationsInput | string
+  buttonLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  features?: Prisma.PricingFeatureUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutPricingPlanNestedInput
+}
+
+export type PricingPlanUncheckedUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.FloatFieldUpdateOperationsInput | number
+  billingPeriod?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  buttonText?: Prisma.StringFieldUpdateOperationsInput | string
+  buttonLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  features?: Prisma.PricingFeatureUncheckedUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutPricingPlanNestedInput
+}
+
+export type PricingPlanCreateWithoutSubscriptionsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  price: number
+  billingPeriod: string
+  currency?: string
+  isPopular?: boolean
+  isActive?: boolean
+  order?: number
+  buttonText?: string
+  buttonLink?: string | null
+  stripePriceId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  features?: Prisma.PricingFeatureCreateNestedManyWithoutPlanInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutPricingPlanInput
+}
+
+export type PricingPlanUncheckedCreateWithoutSubscriptionsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  price: number
+  billingPeriod: string
+  currency?: string
+  isPopular?: boolean
+  isActive?: boolean
+  order?: number
+  buttonText?: string
+  buttonLink?: string | null
+  stripePriceId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  features?: Prisma.PricingFeatureUncheckedCreateNestedManyWithoutPlanInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutPricingPlanInput
+}
+
+export type PricingPlanCreateOrConnectWithoutSubscriptionsInput = {
+  where: Prisma.PricingPlanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PricingPlanCreateWithoutSubscriptionsInput, Prisma.PricingPlanUncheckedCreateWithoutSubscriptionsInput>
+}
+
+export type PricingPlanUpsertWithoutSubscriptionsInput = {
+  update: Prisma.XOR<Prisma.PricingPlanUpdateWithoutSubscriptionsInput, Prisma.PricingPlanUncheckedUpdateWithoutSubscriptionsInput>
+  create: Prisma.XOR<Prisma.PricingPlanCreateWithoutSubscriptionsInput, Prisma.PricingPlanUncheckedCreateWithoutSubscriptionsInput>
+  where?: Prisma.PricingPlanWhereInput
+}
+
+export type PricingPlanUpdateToOneWithWhereWithoutSubscriptionsInput = {
+  where?: Prisma.PricingPlanWhereInput
+  data: Prisma.XOR<Prisma.PricingPlanUpdateWithoutSubscriptionsInput, Prisma.PricingPlanUncheckedUpdateWithoutSubscriptionsInput>
+}
+
+export type PricingPlanUpdateWithoutSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.FloatFieldUpdateOperationsInput | number
+  billingPeriod?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  buttonText?: Prisma.StringFieldUpdateOperationsInput | string
+  buttonLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  features?: Prisma.PricingFeatureUpdateManyWithoutPlanNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutPricingPlanNestedInput
+}
+
+export type PricingPlanUncheckedUpdateWithoutSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.FloatFieldUpdateOperationsInput | number
+  billingPeriod?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  isPopular?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  buttonText?: Prisma.StringFieldUpdateOperationsInput | string
+  buttonLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  features?: Prisma.PricingFeatureUncheckedUpdateManyWithoutPlanNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutPricingPlanNestedInput
 }
 
 
@@ -652,10 +921,14 @@ export type PricingPlanUncheckedUpdateWithoutFeaturesInput = {
 
 export type PricingPlanCountOutputType = {
   features: number
+  payments: number
+  subscriptions: number
 }
 
 export type PricingPlanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   features?: boolean | PricingPlanCountOutputTypeCountFeaturesArgs
+  payments?: boolean | PricingPlanCountOutputTypeCountPaymentsArgs
+  subscriptions?: boolean | PricingPlanCountOutputTypeCountSubscriptionsArgs
 }
 
 /**
@@ -675,6 +948,20 @@ export type PricingPlanCountOutputTypeCountFeaturesArgs<ExtArgs extends runtime.
   where?: Prisma.PricingFeatureWhereInput
 }
 
+/**
+ * PricingPlanCountOutputType without action
+ */
+export type PricingPlanCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentWhereInput
+}
+
+/**
+ * PricingPlanCountOutputType without action
+ */
+export type PricingPlanCountOutputTypeCountSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubscriptionWhereInput
+}
+
 
 export type PricingPlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -688,9 +975,12 @@ export type PricingPlanSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   order?: boolean
   buttonText?: boolean
   buttonLink?: boolean
+  stripePriceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   features?: boolean | Prisma.PricingPlan$featuresArgs<ExtArgs>
+  payments?: boolean | Prisma.PricingPlan$paymentsArgs<ExtArgs>
+  subscriptions?: boolean | Prisma.PricingPlan$subscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.PricingPlanCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pricingPlan"]>
 
@@ -706,6 +996,7 @@ export type PricingPlanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   order?: boolean
   buttonText?: boolean
   buttonLink?: boolean
+  stripePriceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["pricingPlan"]>
@@ -722,6 +1013,7 @@ export type PricingPlanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   order?: boolean
   buttonText?: boolean
   buttonLink?: boolean
+  stripePriceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["pricingPlan"]>
@@ -738,13 +1030,16 @@ export type PricingPlanSelectScalar = {
   order?: boolean
   buttonText?: boolean
   buttonLink?: boolean
+  stripePriceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PricingPlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "billingPeriod" | "currency" | "isPopular" | "isActive" | "order" | "buttonText" | "buttonLink" | "createdAt" | "updatedAt", ExtArgs["result"]["pricingPlan"]>
+export type PricingPlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "billingPeriod" | "currency" | "isPopular" | "isActive" | "order" | "buttonText" | "buttonLink" | "stripePriceId" | "createdAt" | "updatedAt", ExtArgs["result"]["pricingPlan"]>
 export type PricingPlanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   features?: boolean | Prisma.PricingPlan$featuresArgs<ExtArgs>
+  payments?: boolean | Prisma.PricingPlan$paymentsArgs<ExtArgs>
+  subscriptions?: boolean | Prisma.PricingPlan$subscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.PricingPlanCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PricingPlanIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -754,6 +1049,8 @@ export type $PricingPlanPayload<ExtArgs extends runtime.Types.Extensions.Interna
   name: "PricingPlan"
   objects: {
     features: Prisma.$PricingFeaturePayload<ExtArgs>[]
+    payments: Prisma.$PaymentPayload<ExtArgs>[]
+    subscriptions: Prisma.$SubscriptionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -767,6 +1064,7 @@ export type $PricingPlanPayload<ExtArgs extends runtime.Types.Extensions.Interna
     order: number
     buttonText: string
     buttonLink: string | null
+    stripePriceId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["pricingPlan"]>
@@ -1164,6 +1462,8 @@ readonly fields: PricingPlanFieldRefs;
 export interface Prisma__PricingPlanClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   features<T extends Prisma.PricingPlan$featuresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PricingPlan$featuresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PricingFeaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  payments<T extends Prisma.PricingPlan$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PricingPlan$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  subscriptions<T extends Prisma.PricingPlan$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PricingPlan$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1204,6 +1504,7 @@ export interface PricingPlanFieldRefs {
   readonly order: Prisma.FieldRef<"PricingPlan", 'Int'>
   readonly buttonText: Prisma.FieldRef<"PricingPlan", 'String'>
   readonly buttonLink: Prisma.FieldRef<"PricingPlan", 'String'>
+  readonly stripePriceId: Prisma.FieldRef<"PricingPlan", 'String'>
   readonly createdAt: Prisma.FieldRef<"PricingPlan", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PricingPlan", 'DateTime'>
 }
@@ -1615,6 +1916,54 @@ export type PricingPlan$featuresArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.PricingFeatureScalarFieldEnum | Prisma.PricingFeatureScalarFieldEnum[]
+}
+
+/**
+ * PricingPlan.payments
+ */
+export type PricingPlan$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Payment
+   */
+  select?: Prisma.PaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Payment
+   */
+  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentInclude<ExtArgs> | null
+  where?: Prisma.PaymentWhereInput
+  orderBy?: Prisma.PaymentOrderByWithRelationInput | Prisma.PaymentOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
+}
+
+/**
+ * PricingPlan.subscriptions
+ */
+export type PricingPlan$subscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Subscription
+   */
+  select?: Prisma.SubscriptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Subscription
+   */
+  omit?: Prisma.SubscriptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubscriptionInclude<ExtArgs> | null
+  where?: Prisma.SubscriptionWhereInput
+  orderBy?: Prisma.SubscriptionOrderByWithRelationInput | Prisma.SubscriptionOrderByWithRelationInput[]
+  cursor?: Prisma.SubscriptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SubscriptionScalarFieldEnum | Prisma.SubscriptionScalarFieldEnum[]
 }
 
 /**

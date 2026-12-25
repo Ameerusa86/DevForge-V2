@@ -3,6 +3,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { getCourseAccessState } from "@/lib/access";
 import { normalizeCoursePhases } from "@/lib/course-phases";
 import type { ContentType } from "@/lib/content-type";
 import type {
@@ -25,6 +26,8 @@ export async function getLessonPageData(
         title: true,
         contentType: true,
         status: true,
+        price: true,
+        instructorId: true,
         phases: true,
         showUnassignedHeader: true,
         lessons: {
@@ -113,22 +116,16 @@ export async function getLessonPageData(
     headers: await headers(),
   });
 
-  let enrollmentId: string | null = null;
+  const access = await getCourseAccessState(session?.user?.id, {
+    id: course.id,
+    price: course.price,
+    instructorId: course.instructorId,
+  });
+
+  const enrollmentId: string | null = access.enrollmentId;
   let progressData: LessonProgressData | null = null;
 
-  if (session?.user?.id) {
-    const enrollment = await prisma.enrollment.findUnique({
-      where: {
-        userId_courseId: {
-          userId: session.user.id,
-          courseId: course.id,
-        },
-      },
-    });
-
-    if (enrollment) {
-      enrollmentId = enrollment.id;
-
+  if (session?.user?.id && enrollmentId) {
       const lessonProgressRows = await prisma.lessonProgress.findMany({
         where: {
           userId: session.user.id,
@@ -160,10 +157,9 @@ export async function getLessonPageData(
           lessonProgressRows.map((row) => [row.lessonId, row.completed]),
         ),
       };
-    }
   }
 
-  const isLocked = !lesson.isFree && !enrollmentId;
+  const isLocked = !lesson.isFree && !access.hasAccess;
   const itemNoun =
     course.contentType === "PROJECT_TUTORIAL" ? "project tutorial" : "course";
 

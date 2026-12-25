@@ -3,6 +3,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { hasActiveSubscription, isOwnerOrPrivilegedUser } from "@/lib/access";
 import { generateSlug } from "@/lib/slug";
 import { deleteS3Object } from "@/lib/s3-delete";
 import { logCourseAuditEventSafe } from "@/lib/course-audit";
@@ -217,40 +218,35 @@ export async function getPublishedCatalogItemBySlug(
     };
   }
 
-  // Resolve repo access server-side so paid repo URLs are never leaked to unenrolled clients
+  // Resolve owner, subscription, and repo access server-side so paid repo URLs are never leaked
   let isEnrolled = false;
-  let isPrivileged = false;
+  let isOwner = false;
+  let hasSubscription = false;
   const priceNum = Number(course.price);
 
-  if (
-    course.contentType === "PROJECT_TUTORIAL" &&
-    priceNum > 0 &&
-    (course.starterRepoUrl || course.githubUrl)
-  ) {
-    try {
-      const session = await auth.api.getSession({
-        headers: await headers(),
-      });
-      if (session?.user?.id) {
-        isEnrolled = course.enrollments.some(
-          (enrollment) => enrollment.userId === session.user.id,
-        );
-        if (!isEnrolled) {
-          if (course.instructorId === session.user.id) {
-            isPrivileged = true;
-          } else {
-            const dbUser = await prisma.user.findUnique({
-              where: { id: session.user.id },
-              select: { role: true },
-            });
-            isPrivileged = dbUser?.role === "ADMIN";
-          }
-        }
-      }
-    } catch {
-      // Unauthenticated visitor — keep locked
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+    if (session?.user?.id) {
+      isEnrolled = course.enrollments.some(
+        (enrollment) => enrollment.userId === session.user.id,
+      );
+      const [dbUser, subActive] = await Promise.all([
+        prisma.user.findUnique({
+          where: { id: session.user.id },
+          select: { id: true, role: true, email: true },
+        }),
+        hasActiveSubscription(session.user.id),
+      ]);
+      isOwner = isOwnerOrPrivilegedUser(dbUser, course.instructorId);
+      hasSubscription = subActive;
     }
+  } catch {
+    // Unauthenticated visitor — keep locked
   }
+
+  const isPrivileged = isOwner || hasSubscription;
 
   const repoAccess = resolveProjectRepoAccess({
     price: priceNum,
@@ -280,6 +276,8 @@ export async function getPublishedCatalogItemBySlug(
       hasStarterRepo: repoAccess.hasStarterRepo,
       hasGithubRepo: repoAccess.hasGithubRepo,
       repoAccessLocked: repoAccess.repoAccessLocked,
+      isOwner,
+      hasSubscription,
       techStack: course.techStack || [],
       prerequisites: course.prerequisites || null,
       deliverables: course.deliverables || [],

@@ -87,7 +87,10 @@ export const ModelName = {
   LiveSession: 'LiveSession',
   SessionRegistration: 'SessionRegistration',
   Conversation: 'Conversation',
-  DirectMessage: 'DirectMessage'
+  DirectMessage: 'DirectMessage',
+  Payment: 'Payment',
+  Subscription: 'Subscription',
+  WebhookEvent: 'WebhookEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -115,6 +118,7 @@ export const UserScalarFieldEnum = {
   role: 'role',
   status: 'status',
   mustChangePassword: 'mustChangePassword',
+  stripeCustomerId: 'stripeCustomerId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -184,6 +188,8 @@ export const CourseScalarFieldEnum = {
   prerequisites: 'prerequisites',
   deliverables: 'deliverables',
   price: 'price',
+  stripeProductId: 'stripeProductId',
+  stripePriceId: 'stripePriceId',
   durationMinutes: 'durationMinutes',
   imageUrl: 'imageUrl',
   showUnassignedHeader: 'showUnassignedHeader',
@@ -217,6 +223,8 @@ export const EnrollmentScalarFieldEnum = {
   userId: 'userId',
   courseId: 'courseId',
   progress: 'progress',
+  source: 'source',
+  paymentId: 'paymentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -427,6 +435,7 @@ export const PricingPlanScalarFieldEnum = {
   order: 'order',
   buttonText: 'buttonText',
   buttonLink: 'buttonLink',
+  stripePriceId: 'stripePriceId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -631,6 +640,54 @@ export const DirectMessageScalarFieldEnum = {
 } as const
 
 export type DirectMessageScalarFieldEnum = (typeof DirectMessageScalarFieldEnum)[keyof typeof DirectMessageScalarFieldEnum]
+
+
+export const PaymentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  courseId: 'courseId',
+  pricingPlanId: 'pricingPlanId',
+  provider: 'provider',
+  providerSessionId: 'providerSessionId',
+  providerPaymentIntentId: 'providerPaymentIntentId',
+  amountCents: 'amountCents',
+  currency: 'currency',
+  status: 'status',
+  refundedAt: 'refundedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const SubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  pricingPlanId: 'pricingPlanId',
+  provider: 'provider',
+  providerSubscriptionId: 'providerSubscriptionId',
+  providerPriceId: 'providerPriceId',
+  status: 'status',
+  currentPeriodEnd: 'currentPeriodEnd',
+  cancelAtPeriodEnd: 'cancelAtPeriodEnd',
+  canceledAt: 'canceledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
+
+
+export const WebhookEventScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  eventId: 'eventId',
+  type: 'type',
+  processedAt: 'processedAt'
+} as const
+
+export type WebhookEventScalarFieldEnum = (typeof WebhookEventScalarFieldEnum)[keyof typeof WebhookEventScalarFieldEnum]
 
 
 export const SortOrder = {

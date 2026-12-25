@@ -46,11 +46,19 @@ const supabaseStorageEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET: z.string().min(1),
 });
 
+const stripeEnvSchema = z.object({
+  STRIPE_SECRET_KEY: z.string().min(1),
+  STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
+  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string().min(1).optional(),
+});
+
 type AuthEnv = z.infer<typeof authEnvSchema>;
+type StripeEnv = z.infer<typeof stripeEnvSchema>;
 type SupabaseStorageEnv = z.infer<typeof supabaseStorageEnvSchema>;
 
 let authEnvCache: AuthEnv | undefined;
 let supabaseStorageEnvCache: SupabaseStorageEnv | undefined;
+let stripeEnvCache: StripeEnv | undefined;
 
 function parseEnv<T>(
   schema: z.ZodSchema<T>,
@@ -111,4 +119,23 @@ export function getSupabaseStorageEnv(): SupabaseStorageEnv {
   );
 
   return supabaseStorageEnvCache;
+}
+
+export function getStripeEnv(): StripeEnv {
+  stripeEnvCache ??= parseEnv(
+    stripeEnvSchema,
+    {
+      STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+      STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:
+        process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
+    },
+    "stripe",
+  );
+
+  return stripeEnvCache;
+}
+
+export function isStripeConfigured(): boolean {
+  return Boolean(process.env.STRIPE_SECRET_KEY?.trim());
 }

@@ -69,6 +69,11 @@ const sidebarGroups = [
         href: "/admin/enrollments",
         icon: Users,
       },
+      {
+        title: "Orders",
+        href: "/admin/orders",
+        icon: DollarSign,
+      },
     ],
   },
   {

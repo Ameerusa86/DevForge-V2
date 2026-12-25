@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { getCourseAccessState } from "@/lib/access";
 
 // GET /api/lessons/[lessonId] - Get a single lesson
 export async function GET(
@@ -27,6 +28,7 @@ export async function GET(
             title: true,
             price: true,
             contentType: true,
+            instructorId: true,
           },
         },
       },
@@ -52,29 +54,13 @@ export async function GET(
       headers: await headers(),
     });
 
-    if (!session?.user?.id) {
-      return NextResponse.json({
-        id: lesson.id,
-        title: lesson.title,
-        order: lesson.order,
-        courseId: lesson.courseId,
-        content: null,
-        isFree: false,
-        isLocked: true,
-        message: `This lesson requires enrollment. Please enroll in the ${itemNoun} to access this content.`,
-      });
-    }
-
-    const enrollment = await prisma.enrollment.findUnique({
-      where: {
-        userId_courseId: {
-          userId: session.user.id,
-          courseId: lesson.courseId,
-        },
-      },
+    const access = await getCourseAccessState(session?.user?.id, {
+      id: lesson.course.id,
+      price: lesson.course.price,
+      instructorId: lesson.course.instructorId,
     });
 
-    if (!enrollment) {
+    if (!access.hasAccess) {
       return NextResponse.json({
         id: lesson.id,
         title: lesson.title,
@@ -83,7 +69,9 @@ export async function GET(
         content: null,
         isFree: false,
         isLocked: true,
-        message: `This lesson requires enrollment. Please enroll in the ${itemNoun} to access this content.`,
+        message: !session?.user?.id
+          ? `This lesson requires enrollment. Please enroll in the ${itemNoun} to access this content.`
+          : `This lesson requires purchase or active subscription. Unlock the ${itemNoun} to access this content.`,
       });
     }
 
