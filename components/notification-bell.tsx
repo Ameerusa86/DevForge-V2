@@ -33,7 +33,15 @@ interface Notification {
   createdAt: string;
 }
 
-export function NotificationBell({ className }: { className?: string } = {}) {
+export function NotificationBell({
+  className,
+  variant = "outline",
+  iconClassName,
+}: {
+  className?: string;
+  variant?: "outline" | "ghost";
+  iconClassName?: string;
+} = {}) {
   const {
     notifications,
     unreadCount,
@@ -102,15 +110,17 @@ export function NotificationBell({ className }: { className?: string } = {}) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="outline"
+          variant={variant}
           size="icon"
           aria-label="Notifications"
           className={cn(
-            "relative size-10 rounded-xl border-border bg-background text-foreground hover:border-[#ff6636]/40 hover:bg-muted hover:text-[#ff6636] transition-all duration-200",
+            "relative size-10 rounded-xl transition-all duration-200 hover:text-[#ff6636]",
+            variant === "outline" &&
+              "border-border bg-background text-foreground hover:border-[#ff6636]/40 hover:bg-muted",
             className,
           )}
         >
-          <Bell className="size-4.5" />
+          <Bell className={cn("size-4.5", iconClassName)} />
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#ff6636] px-1 text-[10px] font-extrabold text-white shadow-xs">
               {unreadCount > 99 ? "99+" : unreadCount}
@@ -195,15 +205,16 @@ export function NotificationBell({ className }: { className?: string } = {}) {
 
         {/* Footer Actions */}
         <div className="flex flex-col gap-2 p-3">
-          <Link href="/notifications" className="w-full">
-            <Button
-              variant="outline"
-              className="w-full justify-center gap-2 rounded-xl border-border text-xs font-bold hover:border-[#ff6636]/40 hover:text-[#ff6636]"
-            >
+          <Button
+            asChild
+            variant="outline"
+            className="w-full justify-center gap-2 rounded-xl border-border text-xs font-bold hover:border-[#ff6636]/40 hover:text-[#ff6636]"
+          >
+            <Link href="/notifications">
               <Eye className="size-3.5" />
               View All Notifications
-            </Button>
-          </Link>
+            </Link>
+          </Button>
 
           {showDeleteConfirm && (
             <div className="space-y-2 p-2.5 border border-destructive/20 rounded-xl bg-destructive/5">

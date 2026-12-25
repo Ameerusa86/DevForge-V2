@@ -15,7 +15,9 @@ import {
   Sun,
   Moon,
   Laptop,
-  ShieldCheck,
+  Activity,
+  CreditCard,
+  Users,
   Zap,
   Code2,
   FolderCode,
@@ -26,15 +28,23 @@ import {
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
+type CommandCategory = "Navigation" | "Categories" | "Preferences" | "Search";
+
 interface CommandItem {
   id: string;
   title: string;
   description?: string;
-  category: "Navigation" | "Learning" | "Preferences" | "Categories";
+  category: CommandCategory;
   icon: React.ElementType;
   action: () => void;
-  badge?: string;
 }
+
+const CATEGORY_ORDER: CommandCategory[] = [
+  "Navigation",
+  "Categories",
+  "Preferences",
+  "Search",
+];
 
 export function CommandPalette({
   open: controlledOpen,
@@ -62,17 +72,28 @@ export function CommandPalette({
   const router = useRouter();
   const { setTheme } = useTheme();
 
+  const handleOpenChange = useCallback(
+    (value: boolean) => {
+      if (!value) {
+        setSearch("");
+        setSelectedIndex(0);
+      }
+      setOpen(value);
+    },
+    [setOpen]
+  );
+
   // Listen for keyboard shortcuts (⌘K or Ctrl+K)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen(!open);
+        handleOpenChange(!open);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, setOpen]);
+  }, [handleOpenChange, open]);
 
   const items: CommandItem[] = useMemo(
     () => [
@@ -84,24 +105,14 @@ export function CommandPalette({
         category: "Navigation",
         icon: LayoutDashboard,
         action: () => router.push("/dashboard"),
-        badge: "G D",
       },
       {
-        id: "nav-my-courses",
-        title: "My Courses",
+        id: "nav-my-learning",
+        title: "My Learning",
         description: "Continue in-progress courses and track lessons",
         category: "Navigation",
         icon: BookOpen,
         action: () => router.push("/my-courses"),
-        badge: "G C",
-      },
-      {
-        id: "nav-certificates",
-        title: "Certificates",
-        description: "View, download, and share earned completion certificates",
-        category: "Navigation",
-        icon: Award,
-        action: () => router.push("/certificates"),
       },
       {
         id: "nav-catalog",
@@ -118,7 +129,30 @@ export function CommandPalette({
         category: "Navigation",
         icon: FolderCode,
         action: () => router.push("/projects"),
-        badge: "G P",
+      },
+      {
+        id: "nav-pricing",
+        title: "Pricing",
+        description: "Compare plans and choose what fits your goals",
+        category: "Navigation",
+        icon: CreditCard,
+        action: () => router.push("/pricing"),
+      },
+      {
+        id: "nav-community",
+        title: "Community",
+        description: "Join discussions, reviews, and learner support",
+        category: "Navigation",
+        icon: Users,
+        action: () => router.push("/community"),
+      },
+      {
+        id: "nav-certificates",
+        title: "Certificates",
+        description: "View, download, and share earned completion certificates",
+        category: "Navigation",
+        icon: Award,
+        action: () => router.push("/certificates"),
       },
       {
         id: "nav-profile",
@@ -137,20 +171,12 @@ export function CommandPalette({
         action: () => router.push("/notifications"),
       },
       {
-        id: "nav-admin",
-        title: "Admin Management Studio",
-        description: "Manage courses, curriculum, users, and analytics",
+        id: "nav-status",
+        title: "System Status",
+        description: "View service health and platform availability",
         category: "Navigation",
-        icon: ShieldCheck,
-        action: () => router.push("/admin"),
-      },
-      {
-        id: "nav-admin-projects",
-        title: "Admin: Manage Project Tutorials",
-        description: "Create, edit, and organize project tutorials",
-        category: "Navigation",
-        icon: FolderCode,
-        action: () => router.push("/admin/projects"),
+        icon: Activity,
+        action: () => router.push("/status"),
       },
 
       // Categories
@@ -224,7 +250,7 @@ export function CommandPalette({
         id: "search-courses",
         title: `Search courses for "${trimmed}"`,
         description: "Open the course catalog with this query",
-        category: "Navigation",
+        category: "Search",
         icon: Compass,
         action: () => router.push(`/courses?search=${encoded}`),
       },
@@ -232,7 +258,7 @@ export function CommandPalette({
         id: "search-projects",
         title: `Search projects for "${trimmed}"`,
         description: "Open project tutorials with this query",
-        category: "Navigation",
+        category: "Search",
         icon: FolderCode,
         action: () => router.push(`/projects?search=${encoded}`),
       },
@@ -240,31 +266,45 @@ export function CommandPalette({
     return [...matched, ...searchActions];
   }, [items, router, search]);
 
+  const groupedItems = useMemo(() => {
+    const groups: { category: CommandCategory; items: { item: CommandItem; index: number }[] }[] = [];
+    let runningIndex = 0;
+    for (const category of CATEGORY_ORDER) {
+      const catItems = filteredItems.filter((item) => item.category === category);
+      if (catItems.length === 0) continue;
+      groups.push({
+        category,
+        items: catItems.map((item) => ({ item, index: runningIndex++ })),
+      });
+    }
+    return groups;
+  }, [filteredItems]);
+
   const handleSearchChange = (val: string) => {
     setSearch(val);
     setSelectedIndex(0);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (filteredItems.length === 0) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev + 1) % Math.max(1, filteredItems.length));
+      setSelectedIndex((prev) => (prev + 1) % filteredItems.length);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setSelectedIndex((prev) =>
-        prev - 1 < 0 ? Math.max(0, filteredItems.length - 1) : prev - 1
-      );
+      setSelectedIndex((prev) => (prev - 1 + filteredItems.length) % filteredItems.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (filteredItems[selectedIndex]) {
-        filteredItems[selectedIndex].action();
-        setOpen(false);
+      const target = filteredItems[selectedIndex];
+      if (target) {
+        target.action();
+        handleOpenChange(false);
       }
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
         className="max-w-2xl overflow-hidden p-0 border-border bg-card/95 backdrop-blur-xl shadow-2xl rounded-2xl"
@@ -301,7 +341,7 @@ export function CommandPalette({
         </div>
 
         {/* Results List */}
-        <div className="max-h-[380px] overflow-y-auto p-2 space-y-1">
+        <div className="max-h-[380px] overflow-y-auto p-2 space-y-2">
           {filteredItems.length === 0 ? (
             <div className="py-12 text-center text-sm text-muted-foreground">
               <Sparkles className="mx-auto size-8 mb-2 text-muted-foreground/50" />
@@ -311,61 +351,61 @@ export function CommandPalette({
               </p>
             </div>
           ) : (
-            filteredItems.map((item, index) => {
-              const isSelected = index === selectedIndex;
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    item.action();
-                    setOpen(false);
-                  }}
-                  onMouseEnter={() => setSelectedIndex(index)}
-                  className={cn(
-                    "w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition-all duration-150",
-                    isSelected
-                      ? "bg-[#ff6636]/10 text-foreground"
-                      : "text-foreground/80 hover:bg-muted/50"
-                  )}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
+            groupedItems.map((group) => (
+              <div key={group.category} className="space-y-0.5">
+                <p className="px-3.5 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {group.category}
+                </p>
+                {group.items.map(({ item, index }) => {
+                  const isSelected = index === selectedIndex;
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        item.action();
+                        handleOpenChange(false);
+                      }}
+                      onMouseEnter={() => setSelectedIndex(index)}
                       className={cn(
-                        "flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
+                        "w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition-all duration-150",
                         isSelected
-                          ? "bg-[#ff6636] text-white shadow-sm shadow-[#ff6636]/30"
-                          : "bg-muted text-muted-foreground"
+                          ? "bg-[#ff6636]/10 text-foreground"
+                          : "text-foreground/80 hover:bg-muted/50"
                       )}
                     >
-                      <Icon className="size-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold leading-none truncate">
-                        {item.title}
-                      </p>
-                      {item.description ? (
-                        <p className="mt-1 text-xs text-muted-foreground truncate">
-                          {item.description}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={cn(
+                            "flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
+                            isSelected
+                              ? "bg-[#ff6636] text-white shadow-sm shadow-[#ff6636]/30"
+                              : "bg-muted text-muted-foreground"
+                          )}
+                        >
+                          <Icon className="size-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold leading-none truncate">
+                            {item.title}
+                          </p>
+                          {item.description ? (
+                            <p className="mt-1 text-xs text-muted-foreground truncate">
+                              {item.description}
+                            </p>
+                          ) : null}
+                        </div>
+                      </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    {item.badge ? (
-                      <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-[10px] font-mono text-muted-foreground">
-                        {item.badge}
-                      </span>
-                    ) : null}
-                    {isSelected && (
-                      <ArrowRight className="size-4 text-[#ff6636] animate-pulse" />
-                    )}
-                  </div>
-                </button>
-              );
-            })
+                      {isSelected && (
+                        <ArrowRight className="size-4 shrink-0 text-[#ff6636]" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))
           )}
         </div>
 

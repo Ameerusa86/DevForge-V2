@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
@@ -21,6 +22,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { getProxiedImageUrl } from "@/lib/s3-utils";
+import { cn } from "@/lib/utils";
 
 interface UserDropdownProps {
   user: {
@@ -29,11 +31,12 @@ interface UserDropdownProps {
     email: string;
     image?: string;
   };
+  size?: "sm" | "default";
 }
 
 // User Dropdown Menu Component
 // Displays user avatar and provides dropdown menu with profile and logout options
-export function UserDropdown({ user }: UserDropdownProps) {
+export function UserDropdown({ user, size = "default" }: UserDropdownProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -54,6 +57,7 @@ export function UserDropdown({ user }: UserDropdownProps) {
       await authClient.signOut();
       toast.success("Logged out successfully");
       router.push("/login");
+      router.refresh();
     } catch {
       toast.error("Failed to logout");
     } finally {
@@ -62,12 +66,17 @@ export function UserDropdown({ user }: UserDropdownProps) {
   };
 
   const avatarSrc = user.image ? getProxiedImageUrl(user.image) : undefined;
+  const sizeClassName = size === "sm" ? "size-9" : "h-10 w-10";
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-          <Avatar className="h-10 w-10 border border-border/60">
+        <Button
+          variant="ghost"
+          aria-label="Open account menu"
+          className={cn("relative rounded-full p-0", sizeClassName)}
+        >
+          <Avatar className={cn("border border-border/60", sizeClassName)}>
             {/* Display user image if available */}
             <AvatarImage src={avatarSrc} alt={user.name} className="object-cover" />
             {/* Fallback to initials if no image */}
@@ -89,48 +98,43 @@ export function UserDropdown({ user }: UserDropdownProps) {
         <DropdownMenuSeparator />
 
         {/* Dashboard Link */}
-        <DropdownMenuItem
-          onClick={() => router.push("/dashboard")}
-          className="cursor-pointer"
-        >
-          <LayoutDashboard className="mr-2 h-4 w-4" />
-          <span>Dashboard</span>
+        <DropdownMenuItem asChild className="cursor-pointer">
+          <Link href="/dashboard">
+            <LayoutDashboard className="mr-2 h-4 w-4" />
+            <span>Dashboard</span>
+          </Link>
         </DropdownMenuItem>
 
-        {/* My Courses Link */}
-        <DropdownMenuItem
-          onClick={() => router.push("/my-courses")}
-          className="cursor-pointer"
-        >
-          <BookOpen className="mr-2 h-4 w-4" />
-          <span>My Courses</span>
+        {/* My Learning Link */}
+        <DropdownMenuItem asChild className="cursor-pointer">
+          <Link href="/my-courses">
+            <BookOpen className="mr-2 h-4 w-4" />
+            <span>My Learning</span>
+          </Link>
         </DropdownMenuItem>
 
         {/* Certificates Link */}
-        <DropdownMenuItem
-          onClick={() => router.push("/certificates")}
-          className="cursor-pointer"
-        >
-          <Award className="mr-2 h-4 w-4" />
-          <span>Certificates</span>
+        <DropdownMenuItem asChild className="cursor-pointer">
+          <Link href="/certificates">
+            <Award className="mr-2 h-4 w-4" />
+            <span>Certificates</span>
+          </Link>
         </DropdownMenuItem>
 
         {/* Profile Link */}
-        <DropdownMenuItem
-          onClick={() => router.push("/profile")}
-          className="cursor-pointer"
-        >
-          <User className="mr-2 h-4 w-4" />
-          <span>Profile</span>
+        <DropdownMenuItem asChild className="cursor-pointer">
+          <Link href="/profile">
+            <User className="mr-2 h-4 w-4" />
+            <span>Profile</span>
+          </Link>
         </DropdownMenuItem>
 
         {/* Notifications Link */}
-        <DropdownMenuItem
-          onClick={() => router.push("/notifications")}
-          className="cursor-pointer"
-        >
-          <Bell className="mr-2 h-4 w-4" />
-          <span>Notifications</span>
+        <DropdownMenuItem asChild className="cursor-pointer">
+          <Link href="/notifications">
+            <Bell className="mr-2 h-4 w-4" />
+            <span>Notifications</span>
+          </Link>
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
@@ -138,7 +142,7 @@ export function UserDropdown({ user }: UserDropdownProps) {
         {/* Logout Button */}
         <DropdownMenuItem
           onClick={handleLogout}
-          className="cursor-pointer text-red-600 focus:text-red-600"
+          className="cursor-pointer text-destructive focus:text-destructive"
           disabled={isLoading}
         >
           <LogOut className="mr-2 h-4 w-4" />

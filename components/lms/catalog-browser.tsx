@@ -476,12 +476,16 @@ function CatalogBrowserInner({ contentType }: { contentType: ContentType }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const hasMountedRef = useRef(false);
+  const lastSyncedQueryRef = useRef<string | null>(null);
 
   const ITEMS_PER_PAGE = 9;
 
-  // ── Init from URL ─────────────────────────────────────────────────────────
+  // ── Init & sync from external URL changes (e.g. Command Palette) ──────────
   useEffect(() => {
-    if (isInitialized) return;
+    const incomingQuery = searchParams.toString();
+    if (isInitialized && incomingQuery === lastSyncedQueryRef.current) return;
+    lastSyncedQueryRef.current = incomingQuery;
+
     const prices =
       searchParams
         .get("prices")
@@ -503,15 +507,16 @@ function CatalogBrowserInner({ contentType }: { contentType: ContentType }) {
     const sort = isSortOption(sortP) ? sortP : "newly-published";
     const page = parseInt(searchParams.get("page") || "1", 10);
 
-    if (prices.length) setSelectedPrices(prices);
-    if (types.length) setSelectedTypes(types);
-    if (cats.length) setSelectedCategories(cats);
-    if (tags.length) setSelectedTags(tags);
-    if (tech.length) setSelectedTechStack(tech);
-    if (search) setSearchQuery(search);
+    setSelectedPrices(prices);
+    setSelectedTypes(types);
+    setSelectedCategories(cats);
+    setSelectedTags(tags);
+    setSelectedTechStack(tech);
+    setSearchQuery(search);
+    setDebouncedSearch(search);
     setSortBy(sort);
-    if (Number.isFinite(page) && page > 0) setCurrentPage(page);
-    setIsInitialized(true);
+    setCurrentPage(Number.isFinite(page) && page > 0 ? page : 1);
+    if (!isInitialized) setIsInitialized(true);
   }, [isInitialized, searchParams]);
 
   // ── Fetch catalog items + scoped categories ───────────────────────────────
@@ -558,7 +563,10 @@ function CatalogBrowserInner({ contentType }: { contentType: ContentType }) {
     if (debouncedSearch) p.set("search", debouncedSearch);
     if (sortBy !== "newly-published") p.set("sort", sortBy);
     if (currentPage > 1) p.set("page", currentPage.toString());
-    router.replace(`${basePath}${p.toString() ? `?${p}` : ""}`, {
+    const nextQuery = p.toString();
+    if (nextQuery === lastSyncedQueryRef.current) return;
+    lastSyncedQueryRef.current = nextQuery;
+    router.replace(`${basePath}${nextQuery ? `?${nextQuery}` : ""}`, {
       scroll: false,
     });
   }, [

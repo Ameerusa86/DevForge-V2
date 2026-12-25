@@ -40,8 +40,8 @@ export function MarketingAuthShell({
         compact
       />
 
-      <main className="min-h-[calc(100vh-80px)]">
-        <div className="grid min-h-[calc(100vh-80px)] w-full lg:grid-cols-[1fr_1.1fr]">
+      <main className="min-h-[calc(100vh-64px)]">
+        <div className="grid min-h-[calc(100vh-64px)] w-full lg:grid-cols-[1fr_1.1fr]">
           {/* Left Hero Panel */}
           <section className="relative hidden overflow-hidden bg-[#103436] lg:block">
             <div className="absolute inset-0 flex items-center justify-center p-12">
