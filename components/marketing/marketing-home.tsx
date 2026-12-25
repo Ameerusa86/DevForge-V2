@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -36,6 +37,21 @@ import {
   MarketingPublicFooter,
   MarketingPublicHeader,
 } from "@/components/marketing/public-chrome";
+import {
+  LiveCategoriesGrid,
+} from "@/components/marketing/live-categories-section";
+import {
+  AmbientGlow,
+  CountUp,
+  FloatBadge,
+  LogoMarquee,
+  MOTION_EASE,
+  ParallaxHeroFrame,
+  Reveal,
+  ScrollProgressBar,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/marketing/motion-primitives";
 import { getProxiedImageUrl } from "@/lib/s3-utils";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -452,7 +468,7 @@ function SectionHeading({
   center?: boolean;
 }) {
   return (
-    <div
+    <Reveal
       className={`flex flex-col gap-2 ${center ? "items-center text-center" : ""} mb-10`}
     >
       <span className="inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-[#ff6636]">
@@ -474,13 +490,14 @@ function SectionHeading({
         {href && !center && (
           <Link
             href={href}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff6636] hover:bg-[#e95a2b] px-5 py-2.5 text-xs font-bold text-white transition-colors duration-200 shrink-0"
+            className="group/btn inline-flex items-center gap-1.5 rounded-xl bg-[#ff6636] hover:bg-[#e95a2b] px-5 py-2.5 text-xs font-bold text-white transition-colors duration-200 shrink-0"
           >
-            {hrefLabel} <ArrowRight className="size-3.5" />
+            {hrefLabel}{" "}
+            <ArrowRight className="size-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
           </Link>
         )}
       </div>
-    </div>
+    </Reveal>
   );
 }
 
@@ -581,6 +598,7 @@ export function MarketingHomePage() {
       count: 18,
       color: "text-violet-500",
       bg: "bg-violet-500/10",
+      glowRgb: "139, 92, 246",
     },
     {
       name: "Backend & APIs",
@@ -588,6 +606,7 @@ export function MarketingHomePage() {
       count: 22,
       color: "text-blue-500",
       bg: "bg-blue-500/10",
+      glowRgb: "59, 130, 246",
     },
     {
       name: "Full Stack",
@@ -595,6 +614,7 @@ export function MarketingHomePage() {
       count: 15,
       color: "text-[#ff6636]",
       bg: "bg-[#ff6636]/10",
+      glowRgb: "255, 102, 54",
     },
     {
       name: "Python",
@@ -602,6 +622,7 @@ export function MarketingHomePage() {
       count: 28,
       color: "text-emerald-500",
       bg: "bg-emerald-500/10",
+      glowRgb: "16, 185, 129",
     },
     {
       name: "JavaScript / TS",
@@ -609,6 +630,7 @@ export function MarketingHomePage() {
       count: 31,
       color: "text-yellow-500",
       bg: "bg-yellow-500/10",
+      glowRgb: "234, 179, 8",
     },
     {
       name: "DevOps & Cloud",
@@ -616,6 +638,7 @@ export function MarketingHomePage() {
       count: 12,
       color: "text-teal-500",
       bg: "bg-teal-500/10",
+      glowRgb: "20, 184, 166",
     },
     {
       name: "C# & .NET",
@@ -623,6 +646,7 @@ export function MarketingHomePage() {
       count: 10,
       color: "text-indigo-500",
       bg: "bg-indigo-500/10",
+      glowRgb: "99, 102, 241",
     },
     {
       name: "Data & Analytics",
@@ -630,6 +654,7 @@ export function MarketingHomePage() {
       count: 9,
       color: "text-pink-500",
       bg: "bg-pink-500/10",
+      glowRgb: "236, 72, 153",
     },
   ];
 
@@ -655,6 +680,12 @@ export function MarketingHomePage() {
   ];
 
   const [testimonialIdx, setTestimonialIdx] = useState(0);
+  const [testimonialDir, setTestimonialDir] = useState(1);
+
+  const goToTestimonial = (nextIdx: number, direction: number) => {
+    setTestimonialDir(direction);
+    setTestimonialIdx(nextIdx);
+  };
 
   if (loading) {
     return (
@@ -667,7 +698,9 @@ export function MarketingHomePage() {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-background text-foreground">
+      <ScrollProgressBar />
       <MarketingPublicHeader activePath="/" />
 
       <main>
@@ -676,68 +709,81 @@ export function MarketingHomePage() {
         ═══════════════════════════════════════════════════════════════════ */}
         <section className="relative overflow-hidden border-b border-border/40 bg-[#fff9f7] dark:bg-[#111318]">
           {/* Decorative blobs */}
-          <div className="pointer-events-none absolute -top-40 -right-40 size-150 rounded-full bg-[#ff6636]/5 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-40 -left-40 size-125 rounded-full bg-violet-500/5 blur-3xl" />
+          <AmbientGlow className="pointer-events-none absolute -top-40 -right-40 size-150 rounded-full bg-[#ff6636]/7 blur-3xl" />
+          <AmbientGlow
+            delay={2.5}
+            className="pointer-events-none absolute -bottom-40 -left-40 size-125 rounded-full bg-violet-500/7 blur-3xl"
+          />
 
           <div className="relative mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
             <div className="grid items-center gap-12 lg:grid-cols-2">
               {/* Left */}
               <div className="space-y-7">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#ff6636]/30 bg-[#ff6636]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#ff6636]">
-                  <Sparkles className="size-3.5" /> #1 Platform for Developers
-                </span>
+                <Reveal immediate delay={0.05} distance={14}>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#ff6636]/30 bg-[#ff6636]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#ff6636]">
+                    <Sparkles className="size-3.5" /> #1 Platform for Developers
+                  </span>
+                </Reveal>
 
-                <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-[3.75rem]">
-                  Engaging &amp; Accessible
-                  <br />
-                  <span className="bg-gradient-to-r from-[#ff6636] to-[#ff9f60] bg-clip-text text-transparent">
-                    Online Courses
-                  </span>{" "}
-                  For All
-                </h1>
+                <Reveal immediate delay={0.12} distance={20}>
+                  <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-[3.75rem]">
+                    Engaging &amp; Accessible
+                    <br />
+                    <span className="bg-gradient-to-r from-[#ff6636] to-[#ff9f60] bg-clip-text text-transparent">
+                      Online Courses
+                    </span>{" "}
+                    For All
+                  </h1>
+                </Reveal>
 
-                <p className="max-w-[520px] text-base sm:text-lg leading-relaxed text-muted-foreground">
-                  Pick a track, learn from vetted engineers, and ship
-                  production-ready projects — all in one place.
-                </p>
+                <Reveal immediate delay={0.2} distance={16}>
+                  <p className="max-w-[520px] text-base sm:text-lg leading-relaxed text-muted-foreground">
+                    Pick a track, learn from vetted engineers, and ship
+                    production-ready projects — all in one place.
+                  </p>
+                </Reveal>
 
                 {/* Search bar */}
-                <div className="relative flex max-w-lg items-center rounded-2xl border border-border bg-card p-1.5 shadow-sm focus-within:border-[#ff6636]/60 focus-within:ring-2 focus-within:ring-[#ff6636]/10 transition-all duration-200">
-                  <Search className="ml-3 size-4 shrink-0 text-muted-foreground" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search courses, e.g. React, C#, Python…"
-                    className="flex-1 bg-transparent px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
-                  />
-                  <Link
-                    href={`/courses${searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : ""}`}
-                    className="rounded-xl bg-[#ff6636] hover:bg-[#e95a2b] px-4 py-2.5 text-xs font-bold text-white transition-colors duration-200"
-                  >
-                    Search
-                  </Link>
-                </div>
+                <Reveal immediate delay={0.28} distance={14}>
+                  <div className="relative flex max-w-lg items-center rounded-2xl border border-border bg-card p-1.5 shadow-sm focus-within:border-[#ff6636]/60 focus-within:ring-2 focus-within:ring-[#ff6636]/10 transition-all duration-200">
+                    <Search className="ml-3 size-4 shrink-0 text-muted-foreground" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search courses, e.g. React, C#, Python…"
+                      className="flex-1 bg-transparent px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
+                    />
+                    <Link
+                      href={`/courses${searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : ""}`}
+                      className="rounded-xl bg-[#ff6636] hover:bg-[#e95a2b] px-4 py-2.5 text-xs font-bold text-white transition-colors duration-200"
+                    >
+                      Search
+                    </Link>
+                  </div>
+                </Reveal>
 
                 {/* Trust row */}
-                <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-muted-foreground">
-                  <span className="flex items-center gap-1.5">
-                    <ShieldCheck className="size-4 text-emerald-500" />
-                    {courses.length} published courses
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <Users className="size-4 text-violet-500" />
-                    {formatCompactNumber(totalEnrollments)} learners
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <Star className="size-4 fill-[#fd8e1f] text-[#fd8e1f]" />
-                    {avgRating > 0 ? avgRating.toFixed(1) : "5.0"} avg rating
-                  </span>
-                </div>
+                <Reveal immediate delay={0.36} distance={12}>
+                  <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-muted-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <ShieldCheck className="size-4 text-emerald-500" />
+                      {courses.length} published courses
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <Users className="size-4 text-violet-500" />
+                      {formatCompactNumber(totalEnrollments)} learners
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <Star className="size-4 fill-[#fd8e1f] text-[#fd8e1f]" />
+                      {avgRating > 0 ? avgRating.toFixed(1) : "5.0"} avg rating
+                    </span>
+                  </div>
+                </Reveal>
               </div>
 
               {/* Right — hero image */}
-              <div className="relative mx-auto w-full max-w-[880px]">
+              <ParallaxHeroFrame className="relative mx-auto w-full max-w-[880px]">
                 <div className="relative aspect-[3/2] w-full overflow-hidden rounded-4xl border-4 border-card shadow-2xl shadow-black/20 group">
                   <Image
                     src="/images/homeHeroIMG.png"
@@ -751,8 +797,13 @@ export function MarketingHomePage() {
                   <div className="absolute inset-0 bg-linear-to-t from-black/40 to-transparent" />
                 </div>
 
-                {/* Floating badge */}
-                <div className="absolute -left-6 -bottom-5 hidden sm:flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xl">
+                {/* Floating badges */}
+                <FloatBadge
+                  amplitude={7}
+                  duration={5.2}
+                  delay={0}
+                  className="absolute -left-6 -bottom-5 hidden sm:flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xl"
+                >
                   <div className="flex size-10 items-center justify-center rounded-xl bg-[#ff6636]/10 text-[#ff6636]">
                     <Award className="size-5" />
                   </div>
@@ -761,12 +812,17 @@ export function MarketingHomePage() {
                       Active Learners
                     </p>
                     <p className="text-sm font-extrabold text-foreground">
-                      {formatCompactNumber(totalEnrollments)}+
+                      <CountUp value={totalEnrollments} compact suffix="+" />
                     </p>
                   </div>
-                </div>
+                </FloatBadge>
 
-                <div className="absolute -right-6 top-10 hidden sm:flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xl">
+                <FloatBadge
+                  amplitude={6}
+                  duration={4.6}
+                  delay={0.9}
+                  className="absolute -right-6 top-10 hidden sm:flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xl"
+                >
                   <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
                     <BookOpen className="size-5" />
                   </div>
@@ -775,40 +831,52 @@ export function MarketingHomePage() {
                       Courses
                     </p>
                     <p className="text-sm font-extrabold text-foreground">
-                      {courses.length}+
+                      <CountUp value={courses.length} suffix="+" />
                     </p>
                   </div>
-                </div>
-              </div>
+                </FloatBadge>
+              </ParallaxHeroFrame>
             </div>
 
             {/* Stats strip */}
-            <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <StaggerGrid
+              className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4"
+              stagger={0.07}
+              delayChildren={0.18}
+            >
               {[
                 {
                   label: "Online Courses",
-                  value: `${courses.length}+`,
+                  numericValue: courses.length,
+                  compact: false,
+                  suffix: "+",
                   icon: BookOpen,
                   color: "text-[#ff6636]",
                   bg: "bg-[#ff6636]/10",
                 },
                 {
                   label: "Expert Tutors",
-                  value: `${uniqueInstructors}+`,
+                  numericValue: uniqueInstructors,
+                  compact: false,
+                  suffix: "+",
                   icon: Users,
                   color: "text-violet-500",
                   bg: "bg-violet-500/10",
                 },
                 {
                   label: "Countries",
-                  value: "150+",
+                  numericValue: 150,
+                  compact: false,
+                  suffix: "+",
                   icon: Globe,
                   color: "text-blue-500",
                   bg: "bg-blue-500/10",
                 },
                 {
                   label: "Active Learners",
-                  value: `${formatCompactNumber(totalEnrollments)}+`,
+                  numericValue: totalEnrollments,
+                  compact: true,
+                  suffix: "+",
                   icon: Zap,
                   color: "text-emerald-500",
                   bg: "bg-emerald-500/10",
@@ -816,27 +884,30 @@ export function MarketingHomePage() {
               ].map((stat) => {
                 const Icon = stat.icon;
                 return (
-                  <div
-                    key={stat.label}
-                    className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
-                  >
-                    <div
-                      className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${stat.bg} ${stat.color}`}
-                    >
-                      <Icon className="size-5" />
+                  <StaggerItem key={stat.label} hoverLift>
+                    <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:border-[#ff6636]/40 hover:shadow-md">
+                      <div
+                        className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${stat.bg} ${stat.color}`}
+                      >
+                        <Icon className="size-5" />
+                      </div>
+                      <div>
+                        <p className="text-lg font-extrabold text-foreground">
+                          <CountUp
+                            value={stat.numericValue}
+                            compact={stat.compact}
+                            suffix={stat.suffix}
+                          />
+                        </p>
+                        <p className="text-xs font-semibold text-muted-foreground">
+                          {stat.label}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-lg font-extrabold text-foreground">
-                        {stat.value}
-                      </p>
-                      <p className="text-xs font-semibold text-muted-foreground">
-                        {stat.label}
-                      </p>
-                    </div>
-                  </div>
+                  </StaggerItem>
                 );
               })}
-            </div>
+            </StaggerGrid>
           </div>
         </section>
 
@@ -853,39 +924,11 @@ export function MarketingHomePage() {
               hrefLabel="View All Courses"
             />
 
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-              {browseCategoryItems.map((cat) => {
-                const Icon = cat.icon;
-                /* how many courses in this category from live data? */
-                const liveCount = categoryCounts.find(
-                  ([key]) =>
-                    getCat(key).label.toLowerCase() ===
-                    cat.name.toLowerCase().split(" ")[0],
-                )?.[1];
-
-                return (
-                  <Link
-                    key={cat.name}
-                    href="/courses"
-                    className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:border-[#ff6636]/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-black/20"
-                  >
-                    <div
-                      className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${cat.bg} ${cat.color} transition-transform duration-300 group-hover:scale-110`}
-                    >
-                      <Icon className="size-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-foreground group-hover:text-[#ff6636] transition-colors duration-200">
-                        {cat.name}
-                      </h3>
-                      <p className="mt-0.5 text-xs font-semibold text-muted-foreground">
-                        {liveCount ?? cat.count} courses
-                      </p>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
+            <LiveCategoriesGrid
+              items={browseCategoryItems}
+              categoryCounts={categoryCounts}
+              resolveLabel={(key) => getCat(key).label}
+            />
           </div>
         </section>
 
@@ -903,11 +946,16 @@ export function MarketingHomePage() {
             />
 
             {popularCourses.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <StaggerGrid
+                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                stagger={0.05}
+              >
                 {popularCourses.map((course) => (
-                  <CourseCardCompact key={course.id} course={course} />
+                  <StaggerItem key={course.id} className="h-full">
+                    <CourseCardCompact course={course} />
+                  </StaggerItem>
                 ))}
-              </div>
+              </StaggerGrid>
             ) : (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-20 text-center">
                 <BookOpen className="size-10 text-muted-foreground/50 mb-3" />
@@ -933,15 +981,18 @@ export function MarketingHomePage() {
             />
 
             {projects.length > 0 ? (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <StaggerGrid
+                className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                stagger={0.065}
+              >
                 {projects.slice(0, 6).map((project) => {
                   const cat = getCat(project.category);
                   const imageUrl = project.imageUrl
                     ? getProxiedImageUrl(project.imageUrl)
                     : null;
                   return (
+                    <StaggerItem key={project.id} className="h-full">
                     <article
-                      key={project.id}
                       className="group flex flex-col h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-violet-500/40"
                     >
                       <Link
@@ -1017,9 +1068,10 @@ export function MarketingHomePage() {
                         </div>
                       </div>
                     </article>
+                    </StaggerItem>
                   );
                 })}
-              </div>
+              </StaggerGrid>
             ) : (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/15 py-16 text-center px-6">
                 <FolderCode className="size-10 text-violet-500/60 mb-3" />
@@ -1047,7 +1099,7 @@ export function MarketingHomePage() {
           <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
             <div className="grid items-center gap-12 lg:grid-cols-2">
               {/* Text side */}
-              <div className="space-y-7">
+              <Reveal direction="right" distance={22} className="space-y-7">
                 <div className="space-y-3">
                   <span className="inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-[#ff6636]">
                     Why DevForge
@@ -1063,7 +1115,7 @@ export function MarketingHomePage() {
                   </p>
                 </div>
 
-                <div className="space-y-5">
+                <StaggerGrid className="space-y-5" stagger={0.08} delayChildren={0.1}>
                   {[
                     {
                       icon: CheckCircle2,
@@ -1086,7 +1138,7 @@ export function MarketingHomePage() {
                   ].map((item) => {
                     const Icon = item.icon;
                     return (
-                      <div key={item.title} className="flex gap-4">
+                      <StaggerItem key={item.title} className="flex gap-4">
                         <Icon
                           className={`size-5 shrink-0 mt-0.5 ${item.color}`}
                         />
@@ -1098,17 +1150,18 @@ export function MarketingHomePage() {
                             {item.desc}
                           </p>
                         </div>
-                      </div>
+                      </StaggerItem>
                     );
                   })}
-                </div>
+                </StaggerGrid>
 
                 <div className="flex flex-wrap gap-3">
                   <Link
                     href="/courses"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#ff6636] hover:bg-[#e95a2b] px-6 py-3 text-sm font-bold text-white transition-colors duration-200"
+                    className="group/cta inline-flex items-center gap-2 rounded-xl bg-[#ff6636] hover:bg-[#e95a2b] px-6 py-3 text-sm font-bold text-white transition-colors duration-200"
                   >
-                    Start Learning <ArrowRight className="size-4" />
+                    Start Learning{" "}
+                    <ArrowRight className="size-4 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
                   </Link>
                   <Link
                     href="/my-courses"
@@ -1117,10 +1170,15 @@ export function MarketingHomePage() {
                     My Learning
                   </Link>
                 </div>
-              </div>
+              </Reveal>
 
               {/* Image side */}
-              <div className="relative mx-auto w-full max-w-[460px]">
+              <Reveal
+                direction="left"
+                distance={24}
+                delay={0.1}
+                className="relative mx-auto w-full max-w-[460px]"
+              >
                 <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-muted/40 shadow-2xl group">
                   <Image
                     src="/images/HeroImg.jpg"
@@ -1142,7 +1200,7 @@ export function MarketingHomePage() {
                     </h4>
                   </div>
                 </div>
-              </div>
+              </Reveal>
             </div>
           </div>
         </section>
@@ -1160,11 +1218,16 @@ export function MarketingHomePage() {
               hrefLabel="All Courses"
             />
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <StaggerGrid
+              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              stagger={0.055}
+            >
               {topRatedCourses.map((course) => (
-                <CourseCardHorizontal key={course.id} course={course} />
+                <StaggerItem key={course.id}>
+                  <CourseCardHorizontal course={course} />
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGrid>
           </div>
         </section>
 
@@ -1181,40 +1244,44 @@ export function MarketingHomePage() {
                 center
               />
 
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              <StaggerGrid
+                className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+                stagger={0.07}
+              >
                 {instructorList.map((instructor, i) => (
-                  <article
-                    key={i}
-                    className="group flex flex-col items-center rounded-2xl border border-border bg-card p-6 text-center transition-all duration-300 hover:border-[#ff6636]/40 hover:-translate-y-1 hover:shadow-lg"
-                  >
-                    <div
-                      className={`relative size-20 rounded-full border-2 border-border mb-4 flex items-center justify-center font-extrabold text-xl ${instructor.color}`}
+                  <StaggerItem key={i} className="h-full">
+                    <article
+                      className="group flex h-full flex-col items-center rounded-2xl border border-border bg-card p-6 text-center transition-all duration-300 hover:border-[#ff6636]/40 hover:-translate-y-1 hover:shadow-lg"
                     >
-                      {instructor.name.substring(0, 2).toUpperCase()}
-                    </div>
-                    <h4 className="text-sm font-bold text-foreground group-hover:text-[#ff6636] transition-colors duration-200">
-                      {instructor.name}
-                    </h4>
-                    <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      {instructor.role}
-                    </p>
-                    <div className="flex items-center gap-1 mt-2">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Star
-                          key={s}
-                          className="size-3 fill-[#fd8e1f] text-[#fd8e1f]"
-                        />
-                      ))}
-                    </div>
-                    <div className="mt-4 flex items-center gap-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wide border-t border-border/50 pt-4 w-full justify-center">
-                      <span>
-                        {formatCompactNumber(instructor.students)} learners
-                      </span>
-                      <span>{instructor.reviews} reviews</span>
-                    </div>
-                  </article>
+                      <div
+                        className={`relative size-20 rounded-full border-2 border-border mb-4 flex items-center justify-center font-extrabold text-xl transition-transform duration-300 group-hover:scale-105 ${instructor.color}`}
+                      >
+                        {instructor.name.substring(0, 2).toUpperCase()}
+                      </div>
+                      <h4 className="text-sm font-bold text-foreground group-hover:text-[#ff6636] transition-colors duration-200">
+                        {instructor.name}
+                      </h4>
+                      <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        {instructor.role}
+                      </p>
+                      <div className="flex items-center gap-1 mt-2">
+                        {[1, 2, 3, 4, 5].map((s) => (
+                          <Star
+                            key={s}
+                            className="size-3 fill-[#fd8e1f] text-[#fd8e1f]"
+                          />
+                        ))}
+                      </div>
+                      <div className="mt-4 flex items-center gap-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wide border-t border-border/50 pt-4 w-full justify-center">
+                        <span>
+                          {formatCompactNumber(instructor.students)} learners
+                        </span>
+                        <span>{instructor.reviews} reviews</span>
+                      </div>
+                    </article>
+                  </StaggerItem>
                 ))}
-              </div>
+              </StaggerGrid>
             </div>
           </section>
         )}
@@ -1223,94 +1290,130 @@ export function MarketingHomePage() {
             SECTION 7 — COMPANY LOGOS
         ═══════════════════════════════════════════════════════════════════ */}
         <section className="border-b border-border/40 bg-muted/30 py-10">
-          <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 text-center space-y-5">
+          <Reveal className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 text-center space-y-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/70">
               Trusted by learners from 500+ leading companies worldwide
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-4 opacity-50">
-              {[
+            <LogoMarquee
+              items={[
                 "Google",
                 "Netflix",
                 "Microsoft",
                 "Stripe",
                 "Dropbox",
                 "Slack",
-              ].map((name) => (
-                <span
-                  key={name}
-                  className="text-sm font-black tracking-widest text-muted-foreground"
-                >
-                  {name.toUpperCase()}
-                </span>
-              ))}
-            </div>
-          </div>
+              ]}
+            />
+          </Reveal>
         </section>
 
         {/* ═══════════════════════════════════════════════════════════════════
             SECTION 8 — TESTIMONIALS
         ═══════════════════════════════════════════════════════════════════ */}
-        <section className="py-16 lg:py-24 bg-[#0d0f14] border-b border-white/5">
-          <div className="mx-auto max-w-[860px] px-4 sm:px-6 lg:px-8 text-center">
+        <section className="py-16 lg:py-24 bg-[#0d0f14] border-b border-white/5 overflow-hidden">
+          <Reveal className="mx-auto max-w-[860px] px-4 sm:px-6 lg:px-8 text-center">
             <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff6636] mb-6">
               What Learners Say
             </span>
 
             <Quote className="size-14 mx-auto text-[#ff6636]/20 fill-[#ff6636]/10 mb-6" />
 
-            <blockquote className="text-lg sm:text-2xl font-semibold leading-relaxed text-gray-200 min-h-[6rem]">
-              &ldquo;{testimonials[testimonialIdx]!.quote}&rdquo;
-            </blockquote>
+            <div className="relative min-h-[12.5rem] flex flex-col justify-center">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={testimonialIdx}
+                  initial={{ opacity: 0, x: testimonialDir * 36 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: testimonialDir * -36 }}
+                  transition={{ duration: 0.34, ease: MOTION_EASE }}
+                >
+                  <blockquote className="text-lg sm:text-2xl font-semibold leading-relaxed text-gray-200 min-h-[6rem]">
+                    &ldquo;{testimonials[testimonialIdx]!.quote}&rdquo;
+                  </blockquote>
 
-            <div className="flex flex-col items-center mt-8 gap-2">
-              <div className="size-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-sm font-bold text-white">
-                {testimonials[testimonialIdx]!.name.substring(
-                  0,
-                  2,
-                ).toUpperCase()}
-              </div>
-              <p className="text-sm font-bold text-white">
-                {testimonials[testimonialIdx]!.name}
-              </p>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                {testimonials[testimonialIdx]!.role}
-              </p>
+                  <div className="flex flex-col items-center mt-8 gap-2">
+                    <div className="size-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-sm font-bold text-white">
+                      {testimonials[testimonialIdx]!.name
+                        .substring(0, 2)
+                        .toUpperCase()}
+                    </div>
+                    <p className="text-sm font-bold text-white">
+                      {testimonials[testimonialIdx]!.name}
+                    </p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                      {testimonials[testimonialIdx]!.role}
+                    </p>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             {/* Controls */}
             <div className="flex items-center justify-center gap-3 mt-8">
-              <button
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
                 onClick={() =>
-                  setTestimonialIdx(
-                    (i) => (i - 1 + testimonials.length) % testimonials.length,
+                  goToTestimonial(
+                    (testimonialIdx - 1 + testimonials.length) %
+                      testimonials.length,
+                    -1,
                   )
                 }
                 className="size-10 rounded-full border border-white/10 hover:bg-white/5 flex items-center justify-center text-white transition-colors duration-200"
                 aria-label="Previous testimonial"
               >
                 <ChevronLeft className="size-5" />
-              </button>
-              <div className="flex gap-2">
-                {testimonials.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setTestimonialIdx(i)}
-                    className={`size-2 rounded-full transition-all duration-200 ${i === testimonialIdx ? "bg-[#ff6636] w-5" : "bg-white/20"}`}
-                    aria-label={`Testimonial ${i + 1}`}
-                  />
-                ))}
+              </motion.button>
+              <div className="flex items-center gap-2">
+                {testimonials.map((_, i) => {
+                  const active = i === testimonialIdx;
+                  return (
+                    <button
+                      type="button"
+                      key={i}
+                      onClick={() =>
+                        goToTestimonial(i, i >= testimonialIdx ? 1 : -1)
+                      }
+                      className="relative h-2 w-5 rounded-full overflow-hidden flex items-center justify-center"
+                      aria-label={`Testimonial ${i + 1}`}
+                    >
+                      <span
+                        className={`block h-2 rounded-full transition-all duration-300 ${
+                          active ? "w-5 bg-white/15" : "w-2 bg-white/25 hover:bg-white/40"
+                        }`}
+                      />
+                      {active && (
+                        <motion.span
+                          layoutId="testimonial-active-dot"
+                          transition={{
+                            type: "spring",
+                            stiffness: 400,
+                            damping: 30,
+                          }}
+                          className="absolute inset-0 rounded-full bg-[#ff6636]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
-              <button
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
                 onClick={() =>
-                  setTestimonialIdx((i) => (i + 1) % testimonials.length)
+                  goToTestimonial(
+                    (testimonialIdx + 1) % testimonials.length,
+                    1,
+                  )
                 }
                 className="size-10 rounded-full border border-white/10 hover:bg-white/5 flex items-center justify-center text-white transition-colors duration-200"
                 aria-label="Next testimonial"
               >
                 <ChevronRight className="size-5" />
-              </button>
+              </motion.button>
             </div>
-          </div>
+          </Reveal>
         </section>
 
         {/* ═══════════════════════════════════════════════════════════════════
@@ -1318,53 +1421,59 @@ export function MarketingHomePage() {
         ═══════════════════════════════════════════════════════════════════ */}
         <section className="py-16 lg:py-20 bg-background border-b border-border/40">
           <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-6 md:grid-cols-2">
+            <StaggerGrid className="grid gap-6 md:grid-cols-2" stagger={0.1}>
               {/* Become an instructor */}
-              <div className="relative overflow-hidden rounded-3xl border border-violet-500/20 bg-gradient-to-br from-violet-500/10 via-violet-500/5 to-transparent p-8 flex flex-col gap-6 hover:border-violet-500/40 transition-all duration-300">
-                <div className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-violet-500/10 blur-3xl" />
-                <div className="relative space-y-2">
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-violet-400">
-                    Join Our Team
-                  </span>
-                  <h3 className="text-xl font-extrabold text-foreground">
-                    Become an Instructor
-                  </h3>
-                  <p className="text-xs font-semibold text-muted-foreground leading-relaxed max-w-sm">
-                    Share your expertise with thousands of active learners. Earn
-                    revenue on every enrollment with zero upfront cost.
-                  </p>
+              <StaggerItem hoverLift className="h-full">
+                <div className="group relative h-full overflow-hidden rounded-3xl border border-violet-500/20 bg-gradient-to-br from-violet-500/10 via-violet-500/5 to-transparent p-8 flex flex-col gap-6 hover:border-violet-500/40 hover:shadow-xl hover:shadow-violet-500/5 transition-all duration-300">
+                  <div className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-violet-500/10 blur-3xl transition-transform duration-500 group-hover:scale-125" />
+                  <div className="relative space-y-2">
+                    <span className="text-[9px] font-bold uppercase tracking-widest text-violet-400">
+                      Join Our Team
+                    </span>
+                    <h3 className="text-xl font-extrabold text-foreground">
+                      Become an Instructor
+                    </h3>
+                    <p className="text-xs font-semibold text-muted-foreground leading-relaxed max-w-sm">
+                      Share your expertise with thousands of active learners. Earn
+                      revenue on every enrollment with zero upfront cost.
+                    </p>
+                  </div>
+                  <Link
+                    href="/contact"
+                    className="group/cta relative self-start inline-flex items-center gap-2 rounded-xl bg-violet-600 hover:bg-violet-700 px-6 py-3 text-xs font-bold text-white transition-colors duration-200"
+                  >
+                    Apply as Instructor{" "}
+                    <ArrowRight className="size-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
+                  </Link>
                 </div>
-                <Link
-                  href="/contact"
-                  className="relative self-start inline-flex items-center gap-2 rounded-xl bg-violet-600 hover:bg-violet-700 px-6 py-3 text-xs font-bold text-white transition-colors duration-200"
-                >
-                  Apply as Instructor <ArrowRight className="size-3.5" />
-                </Link>
-              </div>
+              </StaggerItem>
 
               {/* DevForge for teams */}
-              <div className="relative overflow-hidden rounded-3xl border border-[#ff6636]/20 bg-gradient-to-br from-[#ff6636]/10 via-[#ff6636]/5 to-transparent p-8 flex flex-col gap-6 hover:border-[#ff6636]/40 transition-all duration-300">
-                <div className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-[#ff6636]/10 blur-3xl" />
-                <div className="relative space-y-2">
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#ff6636]">
-                    Corporate Solutions
-                  </span>
-                  <h3 className="text-xl font-extrabold text-foreground">
-                    DevForge for Teams
-                  </h3>
-                  <p className="text-xs font-semibold text-muted-foreground leading-relaxed max-w-sm">
-                    Custom learning paths, team dashboards, and verified
-                    completions to track and grow engineering capacity.
-                  </p>
+              <StaggerItem hoverLift className="h-full">
+                <div className="group relative h-full overflow-hidden rounded-3xl border border-[#ff6636]/20 bg-gradient-to-br from-[#ff6636]/10 via-[#ff6636]/5 to-transparent p-8 flex flex-col gap-6 hover:border-[#ff6636]/40 hover:shadow-xl hover:shadow-[#ff6636]/5 transition-all duration-300">
+                  <div className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-[#ff6636]/10 blur-3xl transition-transform duration-500 group-hover:scale-125" />
+                  <div className="relative space-y-2">
+                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#ff6636]">
+                      Corporate Solutions
+                    </span>
+                    <h3 className="text-xl font-extrabold text-foreground">
+                      DevForge for Teams
+                    </h3>
+                    <p className="text-xs font-semibold text-muted-foreground leading-relaxed max-w-sm">
+                      Custom learning paths, team dashboards, and verified
+                      completions to track and grow engineering capacity.
+                    </p>
+                  </div>
+                  <Link
+                    href="/pricing"
+                    className="group/cta relative self-start inline-flex items-center gap-2 rounded-xl bg-[#ff6636] hover:bg-[#e95a2b] px-6 py-3 text-xs font-bold text-white transition-colors duration-200"
+                  >
+                    Explore Pathways{" "}
+                    <ArrowRight className="size-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
+                  </Link>
                 </div>
-                <Link
-                  href="/pricing"
-                  className="relative self-start inline-flex items-center gap-2 rounded-xl bg-[#ff6636] hover:bg-[#e95a2b] px-6 py-3 text-xs font-bold text-white transition-colors duration-200"
-                >
-                  Explore Pathways <ArrowRight className="size-3.5" />
-                </Link>
-              </div>
-            </div>
+              </StaggerItem>
+            </StaggerGrid>
           </div>
         </section>
 
@@ -1380,7 +1489,10 @@ export function MarketingHomePage() {
               center
             />
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <StaggerGrid
+              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+              stagger={0.07}
+            >
               {[
                 {
                   date: "June 24, 2026",
@@ -1406,47 +1518,48 @@ export function MarketingHomePage() {
                   readTime: "6 min read",
                 },
               ].map((post) => (
-                <article
-                  key={post.title}
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:border-[#ff6636]/40 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-black/20"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-[#ff6636]/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#ff6636]">
-                        {post.tag}
-                      </span>
+                <StaggerItem key={post.title} className="h-full">
+                  <article className="group flex h-full flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:border-[#ff6636]/40 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-black/20">
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-[#ff6636]/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#ff6636]">
+                          {post.tag}
+                        </span>
+                      </div>
+                      <h3 className="text-base font-extrabold text-foreground leading-snug group-hover:text-[#ff6636] transition-colors duration-200 line-clamp-2">
+                        {post.title}
+                      </h3>
+                      <p className="text-xs font-semibold text-muted-foreground leading-relaxed line-clamp-3">
+                        {post.desc}
+                      </p>
                     </div>
-                    <h3 className="text-base font-extrabold text-foreground leading-snug group-hover:text-[#ff6636] transition-colors duration-200 line-clamp-2">
-                      {post.title}
-                    </h3>
-                    <p className="text-xs font-semibold text-muted-foreground leading-relaxed line-clamp-3">
-                      {post.desc}
-                    </p>
-                  </div>
 
-                  <div className="flex items-center justify-between mt-5 pt-4 border-t border-border/50">
-                    <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-semibold">
-                      <Calendar className="size-3" />
-                      <span>{post.date}</span>
-                      <span className="mx-1">·</span>
-                      <Clock3 className="size-3" />
-                      <span>{post.readTime}</span>
+                    <div className="flex items-center justify-between mt-5 pt-4 border-t border-border/50">
+                      <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-semibold">
+                        <Calendar className="size-3" />
+                        <span>{post.date}</span>
+                        <span className="mx-1">·</span>
+                        <Clock3 className="size-3" />
+                        <span>{post.readTime}</span>
+                      </div>
+                      <Link
+                        href="/courses"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#ff6636] hover:text-[#e95a2b] transition-colors duration-200"
+                      >
+                        Read{" "}
+                        <ArrowRight className="size-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+                      </Link>
                     </div>
-                    <Link
-                      href="/courses"
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#ff6636] hover:text-[#e95a2b] transition-colors duration-200"
-                    >
-                      Read <ArrowRight className="size-3" />
-                    </Link>
-                  </div>
-                </article>
+                  </article>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGrid>
           </div>
         </section>
       </main>
 
       <MarketingPublicFooter />
     </div>
+    </MotionConfig>
   );
 }
