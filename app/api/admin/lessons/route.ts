@@ -1,9 +1,13 @@
 import "server-only";
+import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 
 // GET /api/admin/lessons - Get all lessons for a course
 export async function GET(request: NextRequest) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const courseId = request.nextUrl.searchParams.get("courseId");
 
@@ -42,6 +46,9 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/lessons - Create a new lesson
 export async function POST(request: NextRequest) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const body = await request.json();
     const { courseId, title, content, order, isFree, moduleId, phaseId, videoUrl, durationSeconds } = body;

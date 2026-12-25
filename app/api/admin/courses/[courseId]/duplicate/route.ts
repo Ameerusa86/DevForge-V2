@@ -1,4 +1,5 @@
 import "server-only";
+import { requireAdmin } from "@/lib/admin-auth";
 
 import { NextRequest, NextResponse } from "next/server";
 import { duplicateAdminCatalogItem } from "@/lib/catalog-service";
@@ -8,6 +9,9 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ courseId: string }> },
 ) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const { courseId } = await context.params;
 

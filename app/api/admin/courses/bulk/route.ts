@@ -1,4 +1,5 @@
 import "server-only";
+import { requireAdmin } from "@/lib/admin-auth";
 
 import { NextRequest, NextResponse } from "next/server";
 import { bulkUpdateAdminCatalog } from "@/lib/catalog-service";
@@ -8,6 +9,9 @@ import { getErrorMessage } from "@/lib/utils";
 const ALLOWED_STATUSES = new Set(["PUBLISHED", "DRAFT", "ARCHIVED"]);
 
 export async function PATCH(request: NextRequest) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const body = await request.json();
     const { courseIds, status, category, contentType } = body as {

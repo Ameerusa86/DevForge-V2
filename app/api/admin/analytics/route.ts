@@ -1,10 +1,14 @@
 import "server-only";
+import { requireAdmin } from "@/lib/admin-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { normalizeContentTypeFilter } from "@/lib/content-type";
 import type { Prisma } from "@/lib/generated/prisma/client";
 
 export async function GET(req: NextRequest) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const searchParams = req.nextUrl.searchParams;
     const period = searchParams.get("period") || "30";

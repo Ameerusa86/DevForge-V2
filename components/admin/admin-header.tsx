@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { UserDropdown } from "@/components/user-dropdown";
 import { NotificationBell } from "@/components/notification-bell";
 import { ThemeToggle } from "@/components/themeToggle";
+import { AdminMobileSidebar } from "@/components/admin/admin-sidebar";
 import { authClient } from "@/lib/auth-client";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -175,22 +176,25 @@ export function AdminHeader({ title }: AdminHeaderProps) {
     <header className="sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur-md transition-all duration-200">
       <div className="page-shell-full flex flex-col gap-4 py-4 xl:flex-row xl:items-center justify-between">
         {/* Left Side Info */}
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#ff6636]/20 bg-[#ff6636]/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#ff6636]">
-              <Cpu className="size-2.5" /> control center
-            </span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/80">
-              {formattedDate}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-baseline gap-2 pt-0.5">
-            <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-              {routeTitle}
-            </h1>
-            <span className="hidden text-xs font-semibold text-muted-foreground sm:inline border-l border-border/60 pl-2 ml-1">
-              Admin Studio Workspace
-            </span>
+        <div className="flex items-start gap-3">
+          <AdminMobileSidebar />
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#ff6636]/20 bg-[#ff6636]/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#ff6636]">
+                <Cpu className="size-2.5" /> control center
+              </span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/80">
+                {formattedDate}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-baseline gap-2 pt-0.5">
+              <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                {routeTitle}
+              </h1>
+              <span className="hidden text-xs font-semibold text-muted-foreground sm:inline border-l border-border/60 pl-2 ml-1">
+                Admin Studio Workspace
+              </span>
+            </div>
           </div>
         </div>
 

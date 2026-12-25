@@ -18,5 +18,5 @@ export default async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard", "/admin"], // Specify the routes the middleware applies to
+  matcher: ["/dashboard", "/admin", "/admin/:path*"], // Specify the routes the middleware applies to
 };

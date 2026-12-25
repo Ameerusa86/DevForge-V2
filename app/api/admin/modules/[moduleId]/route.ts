@@ -1,4 +1,5 @@
 import "server-only";
+import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -7,6 +8,9 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ moduleId: string }> },
 ) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const { moduleId } = await params;
     const body = await request.json();
@@ -37,6 +41,9 @@ export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ moduleId: string }> },
 ) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const { moduleId } = await params;
     await prisma.module.delete({

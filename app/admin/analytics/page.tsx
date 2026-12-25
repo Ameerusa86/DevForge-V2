@@ -99,45 +99,8 @@ export default function AnalyticsPage() {
       setData(analyticsData);
     } catch (error) {
       console.error("Analytics error:", error);
-      // Local fallback data if API is empty/not configured
-      setData({
-        overview: {
-          totalUsers: 840,
-          totalCourses: 12,
-          publishedCourses: 8,
-          totalEnrollments: 310,
-          totalReviews: 88,
-          completionRate: 64,
-          averageRating: 4.8,
-          totalRevenue: 24600,
-        },
-        period: {
-          days: Number(period),
-          recentEnrollments: 48,
-          recentUsers: 112,
-        },
-        topCourses: [
-          { id: "c-1", title: "Interactive Blueprint: React & Next.js", slug: "react-nextjs", enrollments: 145, reviews: 34 },
-          { id: "c-2", title: "Advanced C# & ASP.NET Core Masterclass", slug: "csharp-aspnet", enrollments: 98, reviews: 26 },
-          { id: "c-3", title: "Python & Machine Learning Foundations", slug: "python-ml", enrollments: 76, reviews: 18 },
-          { id: "c-4", title: "Full-Stack Web Development Bootcamp", slug: "fullstack-bootcamp", enrollments: 42, reviews: 10 },
-        ],
-        categoryDistribution: [
-          { category: "Web Development", count: 6 },
-          { category: "Backend Engineering", count: 3 },
-          { category: "Data Science", count: 2 },
-          { category: "Design Patterns", count: 1 },
-        ],
-        enrollmentTrend: [
-          { date: "2026-08-01", count: 4 },
-          { date: "2026-08-02", count: 7 },
-          { date: "2026-08-03", count: 12 },
-          { date: "2026-08-04", count: 5 },
-          { date: "2026-08-05", count: 9 },
-          { date: "2026-08-06", count: 15 },
-          { date: "2026-08-07", count: 8 },
-        ],
-      });
+      toast.error("Failed to load platform analytics");
+      setData(null);
     } finally {
       setLoading(false);
     }

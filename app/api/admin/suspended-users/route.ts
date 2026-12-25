@@ -1,24 +1,13 @@
+import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { headers } from "next/headers";
+import { requireAdmin } from "@/lib/admin-auth";
 
 // GET /api/admin/suspended-users - Get all suspended users (for admin quick access)
 export async function GET() {
   try {
-    const headersList = await headers();
-    const userId = headersList.get("x-user-id");
-
-    // Check if user is admin
-    if (userId) {
-      const admin = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { role: true },
-      });
-
-      if (admin?.role !== "ADMIN") {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
-      }
-    }
+    const authCheck = await requireAdmin();
+    if (authCheck.error) return authCheck.error;
 
     const suspendedUsers = await prisma.user.findMany({
       where: {
@@ -49,6 +38,9 @@ export async function GET() {
 // POST /api/admin/suspended-users - Quickly activate a user by email
 export async function POST(request: NextRequest) {
   try {
+    const authCheck = await requireAdmin();
+    if (authCheck.error) return authCheck.error;
+
     const body = await request.json();
     const { email, action } = body;
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { requireAdmin } from "@/lib/admin-auth";
 
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -9,6 +10,9 @@ import { getErrorMessage } from "@/lib/utils";
 
 // GET /api/admin/projects - List all Project Tutorials
 export async function GET() {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const projectsWithStats = await listAdminCatalogItems("PROJECT_TUTORIAL");
     return NextResponse.json(projectsWithStats);
@@ -27,6 +31,9 @@ export async function GET() {
 
 // POST /api/admin/projects - Create a new Project Tutorial
 export async function POST(request: NextRequest) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     let body;
     try {

@@ -1,4 +1,5 @@
 import "server-only";
+import { requireAdmin } from "@/lib/admin-auth";
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
@@ -16,6 +17,9 @@ export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ courseId: string }> },
 ) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const { courseId } = await context.params;
 

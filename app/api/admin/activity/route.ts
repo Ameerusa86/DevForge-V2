@@ -1,9 +1,13 @@
 import "server-only";
+import { requireAdmin } from "@/lib/admin-auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { formatDistanceToNow } from "date-fns";
 
 export async function GET() {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const [recentUsers, recentEnrollments, recentCourses] = await Promise.all([
       prisma.user.findMany({

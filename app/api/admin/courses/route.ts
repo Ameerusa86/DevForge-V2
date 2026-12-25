@@ -1,4 +1,5 @@
 import "server-only";
+import { requireAdmin } from "@/lib/admin-auth";
 
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -10,6 +11,9 @@ import { getErrorMessage } from "@/lib/utils";
 
 // GET /api/admin/courses - Get courses (defaults to COURSE; pass ?type=ALL|COURSE|PROJECT_TUTORIAL)
 export async function GET(request: NextRequest) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const typeParam = request.nextUrl.searchParams.get("type");
     const typeFilter = typeParam
@@ -33,6 +37,9 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/courses - Create a new course (defaults to COURSE unless contentType specified)
 export async function POST(request: NextRequest) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     let body;
     try {

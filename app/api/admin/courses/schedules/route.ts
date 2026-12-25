@@ -1,10 +1,14 @@
 import "server-only";
+import { requireAdmin } from "@/lib/admin-auth";
 
 import { NextResponse } from "next/server";
 
 import { getCourseSchedules } from "@/lib/course-schedule";
 
 export async function GET() {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const schedules = await getCourseSchedules();
     return NextResponse.json({ schedules });

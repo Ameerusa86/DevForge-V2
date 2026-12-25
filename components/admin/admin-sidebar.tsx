@@ -20,15 +20,39 @@ import {
   ChevronLeft,
   ShieldCheck,
   Layers3,
+  Menu,
   Star,
   MessageCircleQuestion,
   FolderTree,
   FolderCode,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { useState, useSyncExternalStore } from "react";
 
 const SIDEBAR_STORAGE_KEY = "devforge:admin-sidebar-collapsed";
+const SIDEBAR_CHANGE_EVENT = "devforge:admin-sidebar-change";
+
+function subscribeSidebarCollapsed(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(SIDEBAR_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(SIDEBAR_CHANGE_EVENT, callback);
+  };
+}
+
+function getSidebarCollapsedSnapshot() {
+  return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
+}
 
 const sidebarGroups = [
   {
@@ -139,22 +163,21 @@ interface AdminSidebarProps {
 
 export function AdminSidebar({ className }: AdminSidebarProps) {
   const pathname = usePathname();
-  const [isCollapsed, setIsCollapsed] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
-  });
+  const isCollapsed = useSyncExternalStore(
+    subscribeSidebarCollapsed,
+    getSidebarCollapsedSnapshot,
+    () => false,
+  );
 
-  useEffect(() => {
-    window.localStorage.setItem(
-      SIDEBAR_STORAGE_KEY,
-      isCollapsed ? "true" : "false",
-    );
-  }, [isCollapsed]);
+  const toggleCollapsed = () => {
+    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(!isCollapsed));
+    window.dispatchEvent(new Event(SIDEBAR_CHANGE_EVENT));
+  };
 
   return (
     <div
       className={cn(
-        "relative h-screen border-r border-border/50 bg-card text-foreground transition-all duration-300 flex flex-col shrink-0 select-none z-40",
+        "relative hidden h-screen border-r border-border/50 bg-card text-foreground transition-all duration-300 md:flex flex-col shrink-0 select-none z-40",
         isCollapsed ? "w-16" : "w-72",
         className,
       )}
@@ -193,7 +216,8 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
           {/* Toggle Collapse Button */}
           <button
             type="button"
-            onClick={() => setIsCollapsed(!isCollapsed)}
+            onClick={toggleCollapsed}
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             className={cn(
               "flex size-8 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground hover:text-foreground hover:border-border/80 transition-all",
               isCollapsed && "mx-auto"
@@ -231,7 +255,12 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
                   const Icon = item.icon;
 
                   return (
-                    <Link key={item.href} href={item.href} className="block">
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={isActive ? "page" : undefined}
+                      className="block"
+                    >
                       <button
                         type="button"
                         className={cn(
@@ -282,5 +311,115 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
         </Link>
       </div>
     </div>
+  );
+}
+
+export function AdminMobileSidebar() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+
+  if (!mounted) {
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        disabled
+        aria-label="Open admin navigation"
+        className="size-9 rounded-lg text-muted-foreground md:hidden"
+      >
+        <Menu className="size-5" />
+        <span className="sr-only">Open admin navigation</span>
+      </Button>
+    );
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Open admin navigation"
+          className="size-9 rounded-lg text-muted-foreground hover:bg-muted/70 hover:text-foreground md:hidden"
+        >
+          <Menu className="size-5" />
+          <span className="sr-only">Open admin navigation</span>
+        </Button>
+      </SheetTrigger>
+      <SheetContent
+        side="left"
+        className="w-[min(19rem,100vw)] border-r border-border/60 bg-card p-0"
+      >
+        <SheetHeader className="border-b border-border/50 p-4 text-left">
+          <SheetTitle className="flex items-center gap-2.5 text-sm font-black uppercase tracking-wider">
+            <Image
+              src="/images/devforge.png"
+              alt="DevForge Logo"
+              width={28}
+              height={28}
+              className="size-7 object-contain"
+            />
+            <span>DevForge Admin</span>
+          </SheetTitle>
+        </SheetHeader>
+
+        <ScrollArea className="h-[calc(100vh-8.5rem)] px-3 py-4">
+          <nav aria-label="Admin navigation" className="flex flex-col gap-5">
+            {sidebarGroups.map((group) => (
+              <div key={group.title} className="space-y-1.5">
+                <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
+                  {group.title}
+                </p>
+                <div className="space-y-1">
+                  {group.items.map((item) => {
+                    const isActive =
+                      item.href === "/admin"
+                        ? pathname === item.href
+                        : pathname.startsWith(item.href);
+                    const Icon = item.icon;
+                    return (
+                      <SheetClose asChild key={item.href}>
+                        <Link
+                          href={item.href}
+                          aria-current={isActive ? "page" : undefined}
+                          className={cn(
+                            "flex h-10 items-center gap-3 rounded-xl px-3 text-xs font-bold uppercase tracking-wider transition-colors",
+                            isActive
+                              ? "bg-[#ff6636] text-white shadow-sm shadow-[#ff6636]/15"
+                              : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                          )}
+                        >
+                          <Icon className="size-4 shrink-0" />
+                          <span className="truncate">{item.title}</span>
+                        </Link>
+                      </SheetClose>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+        </ScrollArea>
+
+        <div className="border-t border-border/50 p-3">
+          <SheetClose asChild>
+            <Link
+              href="/"
+              className="flex h-10 items-center gap-3 rounded-xl px-3 text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+            >
+              <LogOut className="size-4 shrink-0" />
+              <span>Exit Admin</span>
+            </Link>
+          </SheetClose>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }

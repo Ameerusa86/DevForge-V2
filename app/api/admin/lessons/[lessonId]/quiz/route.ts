@@ -1,7 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { requireAdmin } from "@/lib/admin-auth";
 import { NextRequest, NextResponse } from "next/server";
 
 // POST /api/admin/lessons/[lessonId]/quiz - Upsert quiz with questions and options
@@ -10,13 +9,8 @@ export async function POST(
   { params }: { params: Promise<{ lessonId: string }> },
 ) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authCheck = await requireAdmin();
+    if (authCheck.error) return authCheck.error;
 
     const { lessonId } = await params;
     const body = await request.json();
@@ -119,13 +113,8 @@ export async function DELETE(
   { params }: { params: Promise<{ lessonId: string }> },
 ) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authCheck = await requireAdmin();
+    if (authCheck.error) return authCheck.error;
 
     const { lessonId } = await params;
     await prisma.quiz.deleteMany({

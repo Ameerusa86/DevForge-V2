@@ -1,4 +1,5 @@
 import "server-only";
+import { requireAdmin } from "@/lib/admin-auth";
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
@@ -10,6 +11,9 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 
 // GET /api/admin/categories - Get all categories with split courseCount & projectCount
 export async function GET(request: NextRequest) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     await ensureDefaultCategories();
 
@@ -101,6 +105,9 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/categories - Create a new category
 export async function POST(request: NextRequest) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     let body;
     try {

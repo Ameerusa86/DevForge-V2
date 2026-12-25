@@ -1,19 +1,13 @@
 import "server-only";
 import { prisma } from "@/lib/db";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { requireAdmin } from "@/lib/admin-auth";
 import { NextRequest, NextResponse } from "next/server";
 
 // GET /api/admin/schedule - List all live sessions with registered attendees
 export async function GET() {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authCheck = await requireAdmin();
+    if (authCheck.error) return authCheck.error;
 
     const sessions = await prisma.liveSession.findMany({
       include: {
@@ -53,13 +47,8 @@ export async function GET() {
 // POST /api/admin/schedule - Create new live session
 export async function POST(request: NextRequest) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authCheck = await requireAdmin();
+    if (authCheck.error) return authCheck.error;
 
     const body = await request.json();
     const {
@@ -83,7 +72,7 @@ export async function POST(request: NextRequest) {
       data: {
         title,
         description: description || null,
-        instructorId: session.user.id,
+        instructorId: authCheck.userId,
         scheduledAt: new Date(scheduledAt),
         durationMinutes: durationMinutes ? parseInt(String(durationMinutes), 10) : 60,
         category: category || "workshop",

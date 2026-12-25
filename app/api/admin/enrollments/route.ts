@@ -1,4 +1,5 @@
 import "server-only";
+import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import {
   notifyUserEnrolled,
@@ -8,6 +9,9 @@ import { NextRequest, NextResponse } from "next/server";
 
 // GET /api/admin/enrollments - Get all enrollments
 export async function GET() {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const enrollments = await prisma.enrollment.findMany({
       include: {
@@ -52,6 +56,9 @@ export async function GET() {
 
 // POST /api/admin/enrollments - Create a new enrollment
 export async function POST(request: NextRequest) {
+  const authCheck = await requireAdmin();
+  if (authCheck.error) return authCheck.error;
+
   try {
     const body = await request.json();
     const { userId, courseId, progress } = body;
