@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { confirmWithToast } from "@/lib/confirm-toast";
 import {
   Plus,
   Search,
@@ -227,21 +228,25 @@ export default function SchedulePage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm("Are you sure you want to cancel and delete this event?")) {
-      try {
-        const res = await fetch(`/api/admin/schedule/${id}`, {
-          method: "DELETE",
-        });
-        if (!res.ok) throw new Error("Failed to delete");
-        setEvents((prev) => prev.filter((ev) => ev.id !== id));
-        toast.success("Event cancelled and removed.");
-        if (selectedEvent?.id === id) {
-          setSelectedEvent(null);
-        }
-      } catch (err) {
-        console.error(err);
-        toast.error("Failed to delete event.");
+    const confirmed = await confirmWithToast(
+      "Cancel and delete this event?",
+      "Delete",
+      "Keep",
+    );
+    if (!confirmed) return;
+    try {
+      const res = await fetch(`/api/admin/schedule/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Failed to delete");
+      setEvents((prev) => prev.filter((ev) => ev.id !== id));
+      toast.success("Event cancelled and removed.");
+      if (selectedEvent?.id === id) {
+        setSelectedEvent(null);
       }
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to delete event.");
     }
   };
 

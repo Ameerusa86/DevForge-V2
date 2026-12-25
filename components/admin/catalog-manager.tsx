@@ -167,14 +167,6 @@ type PendingBulkAction = {
 
 type SortMode = "newest" | "oldest";
 
-type InstructorWorkload = {
-  instructor: string;
-  courses: number;
-  published: number;
-  draft: number;
-  enrollments: number;
-};
-
 export function CatalogManager({ contentType }: { contentType: ContentType }) {
   const isProject = isProjectTutorial(contentType);
   const adminBasePath = getAdminBasePath(contentType);
@@ -568,7 +560,7 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
 
   const handleExportFilteredCourses = () => {
     if (filteredCourses.length === 0) {
-      toast.info("No courses to export");
+      toast.info(`No ${itemPlural.toLowerCase()} to export`);
       return;
     }
 
@@ -578,7 +570,6 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
     const headers = [
       "Title",
       "Slug",
-      "Instructor",
       "Category",
       "Level",
       "Status",
@@ -594,7 +585,6 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
       [
         course.title,
         course.slug,
-        course.instructor,
         course.category,
         course.level,
         course.status,
@@ -687,7 +677,6 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
     .filter((course) => {
       const matchesSearch =
         course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        course.instructor.toLowerCase().includes(searchQuery.toLowerCase()) ||
         course.slug.toLowerCase().includes(searchQuery.toLowerCase());
 
       if (!matchesSearch) return false;
@@ -725,32 +714,6 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
       courses.filter((c) => c.rating > 0).length
     ).toFixed(1),
   };
-
-  const instructorWorkloads: InstructorWorkload[] = Object.values(
-    courses.reduce<Record<string, InstructorWorkload>>((acc, course) => {
-      if (!acc[course.instructor]) {
-        acc[course.instructor] = {
-          instructor: course.instructor,
-          courses: 0,
-          published: 0,
-          draft: 0,
-          enrollments: 0,
-        };
-      }
-
-      acc[course.instructor].courses += 1;
-      acc[course.instructor].enrollments += course.enrollments;
-
-      if (course.status === "PUBLISHED") {
-        acc[course.instructor].published += 1;
-      }
-      if (course.status === "DRAFT") {
-        acc[course.instructor].draft += 1;
-      }
-
-      return acc;
-    }, {}),
-  ).sort((a, b) => b.courses - a.courses || b.enrollments - a.enrollments);
 
   const attentionCounts: Record<AttentionFilter, number> = {
     all: courses.length,
@@ -838,7 +801,7 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
-              placeholder="Search courses by title, slug, or instructor..."
+              placeholder={`Search ${itemPlural.toLowerCase()} by title or slug...`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-10 rounded-xl border-border bg-background text-xs font-semibold placeholder:text-muted-foreground/70 focus-visible:ring-0 focus-visible:border-border/80"
@@ -861,7 +824,9 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="rounded-xl border-border bg-popover">
-                <DropdownMenuLabel className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground px-3.5 py-2">Sort Courses</DropdownMenuLabel>
+                <DropdownMenuLabel className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground px-3.5 py-2">
+                  Sort {itemPlural}
+                </DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-border" />
                 <DropdownMenuItem onClick={() => setSortMode("newest")} className="text-xs font-semibold px-3.5 py-2 cursor-pointer">
                   Newest Updated
@@ -878,7 +843,7 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
         <div className="flex flex-wrap gap-1.5 mt-2">
           {(
             [
-              ["all", "All Courses"],
+              ["all", `All ${itemPlural}`],
               ["no-image", "No Image"],
               ["no-lessons", "No Lessons"],
               ["no-modules", "No Modules"],
@@ -1010,46 +975,12 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
           </Card>
         ) : null}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Instructor Workload</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {instructorWorkloads.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No instructor workload data yet.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {instructorWorkloads.slice(0, 6).map((item) => (
-                  <div
-                    key={item.instructor}
-                    className="flex flex-col gap-2 rounded-md border p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div>
-                      <p className="font-medium">{item.instructor}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {item.courses} course(s), {item.enrollments} total
-                        enrollments
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs">
-                      <Badge variant="default">
-                        Published {item.published}
-                      </Badge>
-                      <Badge variant="secondary">Draft {item.draft}</Badge>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
         {/* Courses Table */}
         <Card>
           <CardHeader>
-            <CardTitle>All Courses ({filteredCourses.length})</CardTitle>
+            <CardTitle>
+              All {itemPlural} ({filteredCourses.length})
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
@@ -1062,11 +993,10 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
                         onCheckedChange={() =>
                           handleToggleSelectAllVisible(visibleCourseIds)
                         }
-                        aria-label="Select all visible courses"
+                        aria-label={`Select all visible ${itemPlural.toLowerCase()}`}
                       />
                     </TableHead>
-                    <TableHead>Course Title</TableHead>
-                    <TableHead>Instructor</TableHead>
+                    <TableHead>{itemSingular} Title</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>Level</TableHead>
                     <TableHead>Status</TableHead>
@@ -1097,9 +1027,6 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
                               /{course.slug}
                             </p>
                           </div>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {course.instructor}
                         </TableCell>
                         <TableCell>
                           <Badge variant="outline">{course.category}</Badge>

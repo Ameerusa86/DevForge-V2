@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Trash2, CheckCircle2, HelpCircle, Award } from "lucide-react";
 import { toast } from "sonner";
+import { confirmWithToast } from "@/lib/confirm-toast";
 import { cn } from "@/lib/utils";
 
 interface QuizOption {
@@ -223,9 +224,12 @@ export function QuizBuilderModal({
 
   const handleDeleteQuiz = async () => {
     if (!lessonId) return;
-    if (!confirm("Are you sure you want to remove the quiz from this lesson?")) {
-      return;
-    }
+    const confirmed = await confirmWithToast(
+      "Remove the quiz from this lesson?",
+      "Remove",
+      "Cancel",
+    );
+    if (!confirmed) return;
 
     try {
       const res = await fetch(`/api/admin/lessons/${lessonId}/quiz`, {

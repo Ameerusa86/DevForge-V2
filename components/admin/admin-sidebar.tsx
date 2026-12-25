@@ -297,7 +297,7 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
           <button
             type="button"
             className={cn(
-              "flex h-11 w-full items-center gap-3 rounded-xl px-3 text-muted-foreground hover:bg-red-500/10 hover:text-red-500 transition-colors group text-left",
+              "flex h-11 w-full items-center gap-3 rounded-xl px-3 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors group text-left",
               isCollapsed && "justify-center px-0"
             )}
           >

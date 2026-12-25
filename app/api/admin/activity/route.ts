@@ -106,7 +106,13 @@ export async function GET() {
     activities.sort((a, b) => b.rawTime.getTime() - a.rawTime.getTime());
     const result = activities
       .slice(0, 20)
-      .map(({ rawTime: _r, ...rest }) => rest);
+      .map(({ id, title, description, time, type }) => ({
+        id,
+        title,
+        description,
+        time,
+        type,
+      }));
 
     return NextResponse.json(result);
   } catch (error) {
