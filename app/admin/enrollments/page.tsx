@@ -4,8 +4,11 @@ import { useState, useEffect } from "react";
 import { AdminPage, AdminPageHeader } from "@/components/admin/admin-page";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import {
   Table,
@@ -36,7 +39,26 @@ import {
   Plus,
   Clock,
   ExternalLink,
+  CheckCircle2,
+  Circle,
+  Copy,
+  Loader2,
+  Send,
+  AlertTriangle,
+  History,
+  FileCheck2,
+  MessageSquare,
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -45,6 +67,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import {
   Select,
   SelectContent,
@@ -65,10 +94,17 @@ import { cn } from "@/lib/utils";
 
 interface EnrollmentData {
   id: string;
+  userId?: string;
+  source?: string;
   studentName: string;
   email: string;
   courseName: string;
   contentType?: ContentType;
+  user?: {
+    id: string;
+    name: string;
+    email: string;
+  };
   course?: {
     id: string;
     title: string;
@@ -77,6 +113,99 @@ interface EnrollmentData {
   };
   progress: number;
   createdAt: string;
+}
+
+interface ProgressLogLesson {
+  id: string;
+  title: string;
+  order: number;
+  moduleId: string | null;
+  moduleTitle: string;
+  moduleOrder: number;
+  durationSeconds: number | null;
+  completed: boolean;
+  completedAt: string | null;
+  updatedAt: string | null;
+  quiz: {
+    id: string;
+    title: string;
+    passingScore: number;
+    attempts: number;
+    bestScore: number | null;
+    passed: boolean;
+    latestScore: number | null;
+    latestAt: string | null;
+  } | null;
+}
+
+interface ProgressLogActivity {
+  id: string;
+  type: "ENROLLED" | "LESSON_COMPLETED" | "QUIZ_SUBMITTED";
+  title: string;
+  description: string;
+  timestamp: string;
+  passed?: boolean;
+  score?: number;
+}
+
+interface ProgressLogResponse {
+  enrollment: {
+    id: string;
+    source: string;
+    storedProgress: number;
+    calculatedProgress: number;
+    createdAt: string;
+    updatedAt: string;
+    lastActivityAt: string;
+  };
+  student: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  course: {
+    id: string;
+    title: string;
+    slug: string;
+    contentType: ContentType;
+  };
+  summary: {
+    totalLessons: number;
+    completedLessons: number;
+    totalQuizzes: number;
+    passedQuizzes: number;
+    quizAttempts: number;
+  };
+  lessons: ProgressLogLesson[];
+  activityLog: ProgressLogActivity[];
+}
+
+function formatDuration(seconds: number | null): string | null {
+  if (!seconds || seconds <= 0) return null;
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  if (mins === 0) return `${secs}s`;
+  return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
+}
+
+function formatTimestamp(iso: string): string {
+  return new Date(iso).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "ST";
 }
 
 export default function EnrollmentsPage() {
@@ -93,6 +222,30 @@ export default function EnrollmentsPage() {
   const [studentName, setStudentName] = useState("");
   const [targetCourse, setTargetCourse] = useState("");
   const [initialProgress, setInitialProgress] = useState("0");
+
+  // Delete Confirmation Modal State
+  const [pendingDelete, setPendingDelete] = useState<EnrollmentData | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // Contact Learner Dialog State
+  const [contactEnrollment, setContactEnrollment] =
+    useState<EnrollmentData | null>(null);
+  const [contactSubject, setContactSubject] = useState("");
+  const [contactMessage, setContactMessage] = useState("");
+  const [contactSendEmail, setContactSendEmail] = useState(true);
+  const [isSendingContact, setIsSendingContact] = useState(false);
+  const [lastConversationId, setLastConversationId] = useState<string | null>(
+    null,
+  );
+
+  // Progress Logs Sheet State
+  const [progressEnrollment, setProgressEnrollment] =
+    useState<EnrollmentData | null>(null);
+  const [progressData, setProgressData] = useState<ProgressLogResponse | null>(
+    null,
+  );
+  const [progressLoading, setProgressLoading] = useState(false);
+  const [progressError, setProgressError] = useState<string | null>(null);
 
   // Dynamic Course & Project List for Select dropdown
   const [availableCourses, setAvailableCourses] = useState<
@@ -166,26 +319,147 @@ export default function EnrollmentsPage() {
       .catch(() => {});
   }, []);
 
-  const handleDelete = async (enrollmentId: string) => {
-    if (!confirm("Are you sure you want to cancel and remove this student's enrollment?")) {
-      return;
-    }
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete) return;
+
+    const enrollmentId = pendingDelete.id;
+    const isMockEnrollment = enrollmentId.startsWith("en-");
+    setIsDeleting(true);
 
     try {
+      if (isMockEnrollment) {
+        setEnrollments((prev) => prev.filter((e) => e.id !== enrollmentId));
+        toast.success(`Removed ${pendingDelete.studentName}'s enrollment.`);
+        setPendingDelete(null);
+        return;
+      }
+
       const response = await fetch(`/api/admin/enrollments/${enrollmentId}`, {
         method: "DELETE",
       });
       if (response.ok) {
         setEnrollments((prev) => prev.filter((e) => e.id !== enrollmentId));
-        toast.success("Enrollment removed successfully.");
+        toast.success(`Removed ${pendingDelete.studentName}'s enrollment.`);
+        setPendingDelete(null);
       } else {
-        // Local fallback removal for demo/mock items
-        setEnrollments((prev) => prev.filter((e) => e.id !== enrollmentId));
-        toast.success("Enrollment deleted locally.");
+        const data = await response.json().catch(() => null);
+        toast.error(data?.error || "Failed to remove enrollment.");
       }
     } catch (error) {
       console.error("Failed to delete enrollment:", error);
-      toast.error("Failed to delete enrollment.");
+      toast.error("Failed to remove enrollment.");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const openContactDialog = (enrollment: EnrollmentData) => {
+    setContactEnrollment(enrollment);
+    setContactSubject(`Regarding your enrollment in ${enrollment.courseName}`);
+    setContactMessage("");
+    setContactSendEmail(true);
+    setLastConversationId(null);
+  };
+
+  const handleSendContactMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactEnrollment) return;
+
+    const recipientUserId = contactEnrollment.userId ?? contactEnrollment.user?.id;
+    if (!recipientUserId) {
+      toast.error(
+        "This enrollment record has no linked user account. Use Copy Email or Open Mail App instead.",
+      );
+      return;
+    }
+
+    if (!contactMessage.trim()) {
+      toast.error("Please enter a message before sending.");
+      return;
+    }
+
+    setIsSendingContact(true);
+    try {
+      const response = await fetch("/api/admin/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: recipientUserId,
+          subject: contactSubject.trim(),
+          text: contactMessage.trim(),
+          sendEmail: contactSendEmail,
+          courseTitle: contactEnrollment.courseName,
+        }),
+      });
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        toast.error(data?.error || "Failed to send message.");
+        return;
+      }
+
+      setLastConversationId(data?.conversationId ?? null);
+
+      if (data?.emailError) {
+        toast.warning(data.emailError);
+      } else if (contactSendEmail && data?.emailSent) {
+        toast.success(`Message & email sent to ${contactEnrollment.studentName}.`);
+      } else if (contactSendEmail && data?.emailMocked) {
+        toast.success(
+          `Message saved for ${contactEnrollment.studentName} (email mocked in dev).`,
+        );
+      } else {
+        toast.success(`Message sent to ${contactEnrollment.studentName}.`);
+      }
+
+      setContactMessage("");
+    } catch (error) {
+      console.error("Failed to contact learner:", error);
+      toast.error("Failed to send message.");
+    } finally {
+      setIsSendingContact(false);
+    }
+  };
+
+  const handleCopyEmail = async (email: string) => {
+    try {
+      await navigator.clipboard.writeText(email);
+      toast.success("Email address copied to clipboard.");
+    } catch {
+      toast.error("Unable to copy email address.");
+    }
+  };
+
+  const loadProgressLogs = async (enrollment: EnrollmentData) => {
+    setProgressEnrollment(enrollment);
+    setProgressData(null);
+    setProgressError(null);
+
+    if (enrollment.id.startsWith("en-")) {
+      setProgressLoading(false);
+      setProgressError(
+        "Progress logs are only available for synced database enrollments.",
+      );
+      return;
+    }
+
+    setProgressLoading(true);
+    try {
+      const response = await fetch(
+        `/api/admin/enrollments/${enrollment.id}/progress`,
+        { cache: "no-store" },
+      );
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        setProgressError(data?.error || "Failed to load progress logs.");
+        return;
+      }
+      setProgressData(data);
+    } catch (error) {
+      console.error("Failed to load progress logs:", error);
+      setProgressError("Failed to load progress logs.");
+    } finally {
+      setProgressLoading(false);
     }
   };
 
@@ -464,7 +738,7 @@ export default function EnrollmentsPage() {
                         <div className="flex items-center gap-2.5">
                           <Avatar className="size-7 border border-border/80">
                             <AvatarFallback className="bg-[#ff6636]/10 text-[10px] font-bold text-[#ff6636]">
-                              {enrollment.studentName.split(" ").map(n => n[0]).join("").toUpperCase()}
+                              {getInitials(enrollment.studentName)}
                             </AvatarFallback>
                           </Avatar>
                           <span className="text-xs font-bold text-foreground">{enrollment.studentName}</span>
@@ -545,18 +819,24 @@ export default function EnrollmentsPage() {
                               Cohort Actions
                             </DropdownMenuLabel>
                             <DropdownMenuSeparator className="bg-border" />
-                            <DropdownMenuItem className="gap-2 text-xs font-semibold text-foreground px-3.5 py-2 cursor-pointer">
+                            <DropdownMenuItem
+                              className="gap-2 text-xs font-semibold text-foreground px-3.5 py-2 cursor-pointer"
+                              onSelect={() => openContactDialog(enrollment)}
+                            >
                               <Mail className="size-3.5" />
                               Contact Learner
                             </DropdownMenuItem>
-                            <DropdownMenuItem className="gap-2 text-xs font-semibold text-foreground px-3.5 py-2 cursor-pointer">
+                            <DropdownMenuItem
+                              className="gap-2 text-xs font-semibold text-foreground px-3.5 py-2 cursor-pointer"
+                              onSelect={() => loadProgressLogs(enrollment)}
+                            >
                               <ExternalLink className="size-3.5" />
                               View Progress Logs
                             </DropdownMenuItem>
                             <DropdownMenuSeparator className="bg-border" />
                             <DropdownMenuItem
                               className="gap-2 text-xs font-bold text-red-500 focus:bg-red-500/10 focus:text-red-500 px-3.5 py-2 cursor-pointer"
-                              onClick={() => handleDelete(enrollment.id)}
+                              onSelect={() => setPendingDelete(enrollment)}
                             >
                               <Trash2 className="size-3.5" />
                               Remove Enrollment
@@ -688,6 +968,532 @@ export default function EnrollmentsPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Remove Enrollment Confirmation Dialog */}
+      <AlertDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) {
+            setPendingDelete(null);
+          }
+        }}
+      >
+        <AlertDialogContent className="sm:max-w-[440px] rounded-2xl border-border bg-card text-foreground shadow-xl">
+          <AlertDialogHeader>
+            <div className="mb-1 flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-500">
+                <AlertTriangle className="size-5" />
+              </div>
+              <AlertDialogTitle className="text-base font-extrabold text-foreground">
+                Remove Enrollment?
+              </AlertDialogTitle>
+            </div>
+            <AlertDialogDescription className="text-xs leading-relaxed text-muted-foreground">
+              {pendingDelete ? (
+                <>
+                  This will cancel and remove{" "}
+                  <span className="font-bold text-foreground">
+                    {pendingDelete.studentName}
+                  </span>{" "}
+                  ({pendingDelete.email}) from{" "}
+                  <span className="font-bold text-foreground">
+                    {pendingDelete.courseName}
+                  </span>
+                  . This action cannot be undone.
+                </>
+              ) : (
+                "This will cancel and remove this student's enrollment."
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="pt-2">
+            <AlertDialogCancel
+              disabled={isDeleting}
+              className="h-10 rounded-xl border-border bg-background px-4 text-xs font-bold uppercase tracking-wider text-foreground hover:bg-muted/60"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeleting}
+              onClick={(e) => {
+                e.preventDefault();
+                void handleConfirmDelete();
+              }}
+              className="h-10 rounded-xl bg-red-600 px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-red-700 disabled:opacity-60"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+                  Removing...
+                </>
+              ) : (
+                "Remove Enrollment"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Contact Learner Dialog */}
+      <Dialog
+        open={Boolean(contactEnrollment)}
+        onOpenChange={(open) => {
+          if (!open && !isSendingContact) {
+            setContactEnrollment(null);
+            setLastConversationId(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-[500px] rounded-2xl border-border bg-card">
+          <DialogHeader>
+            <DialogTitle className="text-base font-extrabold text-foreground flex items-center gap-2">
+              <Mail className="size-4 text-[#ff6636]" />
+              Contact Learner
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Send an in-app direct message (and optional email) to this enrolled learner.
+            </DialogDescription>
+          </DialogHeader>
+
+          {contactEnrollment && (
+            <form onSubmit={handleSendContactMessage} className="space-y-4 pt-1">
+              {/* Recipient Summary */}
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/30 p-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <Avatar className="size-9 shrink-0 border border-border">
+                    <AvatarFallback className="bg-[#ff6636]/10 text-xs font-bold text-[#ff6636]">
+                      {getInitials(contactEnrollment.studentName)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-foreground">
+                      {contactEnrollment.studentName}
+                    </p>
+                    <p className="truncate text-[11px] font-medium text-muted-foreground">
+                      {contactEnrollment.email}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyEmail(contactEnrollment.email)}
+                    className="flex h-8 items-center gap-1 rounded-lg border border-border bg-background px-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
+                    title="Copy email address"
+                  >
+                    <Copy className="size-3" />
+                    Copy
+                  </button>
+                  <a
+                    href={`mailto:${contactEnrollment.email}?subject=${encodeURIComponent(
+                      contactSubject ||
+                        `Regarding ${contactEnrollment.courseName}`,
+                    )}`}
+                    className="flex h-8 items-center gap-1 rounded-lg border border-border bg-background px-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
+                    title="Open default mail app"
+                  >
+                    <ExternalLink className="size-3" />
+                    Mail App
+                  </a>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="contact-subject"
+                  className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+                >
+                  Subject
+                </label>
+                <Input
+                  id="contact-subject"
+                  type="text"
+                  value={contactSubject}
+                  onChange={(e) => setContactSubject(e.target.value)}
+                  placeholder="Enter a subject line..."
+                  className="h-10 rounded-xl border-border bg-background text-xs font-semibold"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="contact-message"
+                  className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+                >
+                  Message <span className="text-[#ff6636]">*</span>
+                </label>
+                <Textarea
+                  id="contact-message"
+                  value={contactMessage}
+                  onChange={(e) => setContactMessage(e.target.value)}
+                  placeholder={`Write a message to ${contactEnrollment.studentName}...`}
+                  rows={5}
+                  required
+                  className="rounded-xl border-border bg-background text-xs font-medium leading-relaxed"
+                />
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-muted-foreground select-none">
+                <Checkbox
+                  checked={contactSendEmail}
+                  onCheckedChange={(checked) =>
+                    setContactSendEmail(checked === true)
+                  }
+                />
+                Also deliver a copy to the learner&apos;s email address
+              </label>
+
+              {lastConversationId && (
+                <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs">
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                    Message added to learner thread.
+                  </span>
+                  <Link
+                    href={`/admin/messages?conversationId=${encodeURIComponent(
+                      lastConversationId,
+                    )}`}
+                    className="inline-flex items-center gap-1 font-bold text-emerald-700 underline underline-offset-2 hover:opacity-80 dark:text-emerald-300"
+                  >
+                    <MessageSquare className="size-3.5" />
+                    Open in Messages
+                  </Link>
+                </div>
+              )}
+
+              <DialogFooter className="pt-2">
+                <button
+                  type="button"
+                  disabled={isSendingContact}
+                  onClick={() => setContactEnrollment(null)}
+                  className="h-10 rounded-xl border border-border bg-background px-4 text-xs font-bold uppercase tracking-wider text-foreground hover:bg-muted/50"
+                >
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  disabled={
+                    isSendingContact ||
+                    !contactMessage.trim() ||
+                    !(contactEnrollment.userId ?? contactEnrollment.user?.id)
+                  }
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#ff6636] px-4 text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-[#ff6636]/10 transition-colors hover:bg-[#e95a2b] disabled:opacity-50"
+                >
+                  {isSendingContact ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="size-3.5" />
+                      Send Message
+                    </>
+                  )}
+                </button>
+              </DialogFooter>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Progress Logs Slide-Over Sheet */}
+      <Sheet
+        open={Boolean(progressEnrollment)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setProgressEnrollment(null);
+            setProgressData(null);
+            setProgressError(null);
+          }
+        }}
+      >
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-xl p-0 flex flex-col gap-0 border-border bg-card overflow-hidden"
+        >
+          <SheetHeader className="border-b border-border/60 px-6 py-5 pr-12 text-left">
+            <SheetTitle className="flex items-center gap-2 text-base font-extrabold text-foreground">
+              <History className="size-4 text-[#ff6636]" />
+              Learner Progress Logs
+            </SheetTitle>
+            <SheetDescription className="text-xs text-muted-foreground">
+              {progressEnrollment
+                ? `${progressEnrollment.studentName} • ${progressEnrollment.courseName}`
+                : "Detailed lesson completion and quiz activity."}
+            </SheetDescription>
+          </SheetHeader>
+
+          <div className="flex-1 overflow-y-auto px-6 py-5">
+            {progressLoading ? (
+              <div className="flex flex-col items-center justify-center gap-2 py-16 text-xs font-semibold text-muted-foreground">
+                <Loader2 className="size-5 animate-spin text-[#ff6636]" />
+                Loading progress logs...
+              </div>
+            ) : progressError ? (
+              <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border/60 bg-muted/20 p-8 text-center">
+                <AlertTriangle className="size-6 text-amber-500" />
+                <p className="text-xs font-semibold text-foreground">
+                  {progressError}
+                </p>
+                {progressEnrollment &&
+                  !progressEnrollment.id.startsWith("en-") && (
+                    <button
+                      type="button"
+                      onClick={() => void loadProgressLogs(progressEnrollment)}
+                      className="rounded-xl border border-border bg-background px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider text-foreground hover:bg-muted/60"
+                    >
+                      Retry
+                    </button>
+                  )}
+              </div>
+            ) : progressData ? (
+              <div className="space-y-5">
+                {/* Learner + Course Banner */}
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-muted/20 p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Avatar className="size-10 shrink-0 border border-border">
+                      <AvatarFallback className="bg-[#ff6636]/10 text-xs font-bold text-[#ff6636]">
+                        {getInitials(progressData.student.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-extrabold text-foreground">
+                        {progressData.student.name}
+                      </p>
+                      <p className="truncate text-[11px] font-medium text-muted-foreground">
+                        {progressData.student.email}
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href={getItemHref(
+                      progressData.course.contentType,
+                      progressData.course.slug,
+                    )}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-foreground transition-colors hover:border-[#ff6636]/40 hover:text-[#ff6636]"
+                  >
+                    Open
+                    <ExternalLink className="size-3" />
+                  </Link>
+                </div>
+
+                {/* Summary Grid */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-border/60 bg-background p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Progress
+                    </p>
+                    <p className="mt-1 text-2xl font-extrabold text-foreground">
+                      {progressData.enrollment.calculatedProgress}%
+                    </p>
+                    <Progress
+                      value={progressData.enrollment.calculatedProgress}
+                      className="mt-2 h-1.5"
+                    />
+                  </div>
+                  <div className="rounded-xl border border-border/60 bg-background p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Lessons Completed
+                    </p>
+                    <p className="mt-1 text-2xl font-extrabold text-foreground">
+                      {progressData.summary.completedLessons}
+                      <span className="text-sm font-semibold text-muted-foreground">
+                        /{progressData.summary.totalLessons}
+                      </span>
+                    </p>
+                    <p className="mt-1.5 text-[10px] font-medium text-muted-foreground">
+                      Source: {progressData.enrollment.source}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border/60 bg-background p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Quizzes Passed
+                    </p>
+                    <p className="mt-1 text-lg font-extrabold text-foreground">
+                      {progressData.summary.passedQuizzes}/
+                      {progressData.summary.totalQuizzes}
+                    </p>
+                    <p className="text-[10px] font-medium text-muted-foreground">
+                      {progressData.summary.quizAttempts} attempt(s)
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border/60 bg-background p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Last Activity
+                    </p>
+                    <p className="mt-1 text-xs font-bold text-foreground">
+                      {formatTimestamp(progressData.enrollment.lastActivityAt)}
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-medium text-muted-foreground">
+                      Enrolled{" "}
+                      {new Date(
+                        progressData.enrollment.createdAt,
+                      ).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
+                    </p>
+                  </div>
+                </div>
+
+                {progressData.enrollment.storedProgress !==
+                  progressData.enrollment.calculatedProgress && (
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                    Stored enrollment progress is{" "}
+                    <strong>{progressData.enrollment.storedProgress}%</strong>,
+                    while live lesson completions calculate to{" "}
+                    <strong>
+                      {progressData.enrollment.calculatedProgress}%
+                    </strong>
+                    .
+                  </div>
+                )}
+
+                <Tabs defaultValue="activity" className="w-full">
+                  <TabsList className="grid w-full grid-cols-2 rounded-xl bg-muted/50 p-1">
+                    <TabsTrigger
+                      value="activity"
+                      className="rounded-lg text-[11px] font-bold uppercase tracking-wider"
+                    >
+                      Activity Log ({progressData.activityLog.length})
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="lessons"
+                      className="rounded-lg text-[11px] font-bold uppercase tracking-wider"
+                    >
+                      Lessons ({progressData.lessons.length})
+                    </TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="activity" className="mt-4 space-y-2.5">
+                    {progressData.activityLog.length > 0 ? (
+                      progressData.activityLog.map((entry) => (
+                        <div
+                          key={entry.id}
+                          className="flex items-start gap-3 rounded-xl border border-border/60 bg-background p-3.5"
+                        >
+                          <div
+                            className={cn(
+                              "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg",
+                              entry.type === "LESSON_COMPLETED"
+                                ? "bg-emerald-500/10 text-emerald-500"
+                                : entry.type === "QUIZ_SUBMITTED"
+                                  ? entry.passed
+                                    ? "bg-sky-500/10 text-sky-500"
+                                    : "bg-amber-500/10 text-amber-500"
+                                  : "bg-[#ff6636]/10 text-[#ff6636]",
+                            )}
+                          >
+                            {entry.type === "LESSON_COMPLETED" ? (
+                              <CheckCircle2 className="size-4" />
+                            ) : entry.type === "QUIZ_SUBMITTED" ? (
+                              <FileCheck2 className="size-4" />
+                            ) : (
+                              <BookOpen className="size-4" />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-foreground">
+                              {entry.title}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              {entry.description}
+                            </p>
+                            <p className="mt-1 text-[10px] font-semibold text-muted-foreground/80">
+                              {formatTimestamp(entry.timestamp)}
+                            </p>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="py-8 text-center text-xs text-muted-foreground">
+                        No activity recorded yet.
+                      </p>
+                    )}
+                  </TabsContent>
+
+                  <TabsContent value="lessons" className="mt-4 space-y-2">
+                    {progressData.lessons.length > 0 ? (
+                      progressData.lessons.map((lesson, idx) => {
+                        const showModuleHeader =
+                          idx === 0 ||
+                          progressData.lessons[idx - 1].moduleTitle !==
+                            lesson.moduleTitle;
+                        const durationLabel = formatDuration(
+                          lesson.durationSeconds,
+                        );
+                        return (
+                          <div key={lesson.id} className="space-y-1.5">
+                            {showModuleHeader && (
+                              <p className="pt-2 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                                {lesson.moduleTitle}
+                              </p>
+                            )}
+                            <div className="flex items-start justify-between gap-3 rounded-xl border border-border/60 bg-background p-3">
+                              <div className="flex min-w-0 items-start gap-2.5">
+                                {lesson.completed ? (
+                                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" />
+                                ) : (
+                                  <Circle className="mt-0.5 size-4 shrink-0 text-muted-foreground/60" />
+                                )}
+                                <div className="min-w-0">
+                                  <p
+                                    className={cn(
+                                      "text-xs font-bold",
+                                      lesson.completed
+                                        ? "text-foreground"
+                                        : "text-muted-foreground",
+                                    )}
+                                  >
+                                    {lesson.title}
+                                  </p>
+                                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-medium text-muted-foreground">
+                                    {durationLabel && (
+                                      <span>{durationLabel}</span>
+                                    )}
+                                    {lesson.completed && lesson.completedAt && (
+                                      <span>
+                                        Completed{" "}
+                                        {formatTimestamp(lesson.completedAt)}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                              {lesson.quiz && (
+                                <Badge
+                                  variant="outline"
+                                  className={cn(
+                                    "shrink-0 text-[9px] font-bold",
+                                    lesson.quiz.passed
+                                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                      : lesson.quiz.attempts > 0
+                                        ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                                        : "border-border text-muted-foreground",
+                                  )}
+                                >
+                                  {lesson.quiz.attempts > 0
+                                    ? `Quiz ${lesson.quiz.bestScore}%`
+                                    : "Quiz pending"}
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <p className="py-8 text-center text-xs text-muted-foreground">
+                        This course has no lessons yet.
+                      </p>
+                    )}
+                  </TabsContent>
+                </Tabs>
+              </div>
+            ) : null}
+          </div>
+        </SheetContent>
+      </Sheet>
     </AdminPage>
   );
 }

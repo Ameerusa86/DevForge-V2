@@ -705,3 +705,118 @@ export async function sendContactFormEmail(
     return { success: false, error: err };
   }
 }
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * 5. Direct Admin-to-Learner Message Email
+ */
+export async function sendLearnerMessageEmail(
+  recipient: EmailRecipient,
+  payload: {
+    subject: string;
+    message: string;
+    courseTitle?: string | null;
+    replyTo?: string | null;
+  },
+) {
+  const name = recipient.name || "Learner";
+  const { to, isOverridden } = resolveRecipient(recipient.email);
+  const safeSubject = payload.subject.trim() || "Message from DevForge";
+  const escapedMessage = escapeHtml(payload.message.trim());
+  const escapedCourseTitle = payload.courseTitle
+    ? escapeHtml(payload.courseTitle.trim())
+    : null;
+
+  if (!resend) {
+    console.log(
+      `[Email Mock] Learner message to ${recipient.email}: ${safeSubject}`,
+    );
+    return { success: true, mocked: true };
+  }
+
+  const emailSubject =
+    isOverridden && to !== recipient.email
+      ? `${safeSubject} [For: ${recipient.email}]`
+      : safeSubject;
+
+  const contentHtml = `
+    ${
+      escapedCourseTitle
+        ? `
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 16px;">
+        <tr>
+          <td style="font-size: 12px; color: #94a3b8;">
+            Enrollment: <strong style="color: #ffffff;">${escapedCourseTitle}</strong>
+          </td>
+        </tr>
+      </table>
+    `
+        : ""
+    }
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 28px;">
+      <tr>
+        <td style="background-color: #171b26; border-left: 4px solid #ff6636; border-top: 1px solid #232a3b; border-right: 1px solid #232a3b; border-bottom: 1px solid #232a3b; border-radius: 0 12px 12px 0; padding: 24px;">
+          <div style="font-size: 14px; color: #e2e8f0; line-height: 1.7; white-space: pre-wrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">${escapedMessage}</div>
+        </td>
+      </tr>
+    </table>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td align="center" style="background-color: #ff6636; border-radius: 10px; box-shadow: 0 4px 14px rgba(255, 102, 54, 0.35);">
+                <a href="${appUrl}/dashboard" style="display: inline-block; padding: 14px 32px; font-size: 14px; font-weight: 700; color: #ffffff; text-decoration: none; letter-spacing: 0.3px;">
+                  Go to Your Dashboard &rarr;
+                </a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  `;
+
+  const html = renderEmailShell({
+    preheader: safeSubject,
+    badgeText: "Instructor Message",
+    badgeColor: "#ff6636",
+    title: `Hi ${escapeHtml(name)},`,
+    subtitle: "You have a new message from the DevForge team.",
+    contentHtml,
+    devBannerHtml: getDevBanner(
+      recipient.email,
+      isOverridden && to !== recipient.email,
+    ),
+  });
+
+  try {
+    const { data, error } = await resend.emails.send({
+      from: fromEmail,
+      to,
+      ...(payload.replyTo ? { replyTo: payload.replyTo } : {}),
+      subject: emailSubject,
+      html,
+    });
+
+    if (error) {
+      console.error("[Email Error] Failed to send learner message:", error);
+      return { success: false, error };
+    }
+
+    return { success: true, data };
+  } catch (err) {
+    console.error("[Email Exception] Learner message email failed:", err);
+    return { success: false, error: err };
+  }
+}

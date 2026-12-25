@@ -51,8 +51,15 @@ export default function MessagesPage() {
       if (res.ok) {
         const data: Conversation[] = await res.json();
         setConversations(data);
+        const requestedConvId =
+          typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search).get("conversationId")
+            : null;
         if (data.length > 0 && !selectedConvId) {
-          setSelectedConvId(data[0].id);
+          const matched = requestedConvId
+            ? data.find((c) => c.id === requestedConvId)
+            : undefined;
+          setSelectedConvId(matched ? matched.id : data[0].id);
         }
       }
     } catch (err) {
