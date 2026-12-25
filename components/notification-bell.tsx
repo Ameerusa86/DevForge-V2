@@ -33,7 +33,7 @@ interface Notification {
   createdAt: string;
 }
 
-export function NotificationBell() {
+export function NotificationBell({ className }: { className?: string } = {}) {
   const {
     notifications,
     unreadCount,
@@ -105,7 +105,10 @@ export function NotificationBell() {
           variant="outline"
           size="icon"
           aria-label="Notifications"
-          className="relative size-10 rounded-xl border-border bg-background text-foreground hover:border-[#ff6636]/40 hover:bg-muted hover:text-[#ff6636] transition-all duration-200"
+          className={cn(
+            "relative size-10 rounded-xl border-border bg-background text-foreground hover:border-[#ff6636]/40 hover:bg-muted hover:text-[#ff6636] transition-all duration-200",
+            className,
+          )}
         >
           <Bell className="size-4.5" />
           {unreadCount > 0 && (

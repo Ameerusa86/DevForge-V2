@@ -209,15 +209,36 @@ export function CommandPalette({
   );
 
   const filteredItems = useMemo(() => {
-    if (!search.trim()) return items;
-    const query = search.toLowerCase();
-    return items.filter(
+    const trimmed = search.trim();
+    if (!trimmed) return items;
+    const query = trimmed.toLowerCase();
+    const matched = items.filter(
       (item) =>
         item.title.toLowerCase().includes(query) ||
         item.description?.toLowerCase().includes(query) ||
         item.category.toLowerCase().includes(query)
     );
-  }, [items, search]);
+    const encoded = encodeURIComponent(trimmed);
+    const searchActions: CommandItem[] = [
+      {
+        id: "search-courses",
+        title: `Search courses for "${trimmed}"`,
+        description: "Open the course catalog with this query",
+        category: "Navigation",
+        icon: Compass,
+        action: () => router.push(`/courses?search=${encoded}`),
+      },
+      {
+        id: "search-projects",
+        title: `Search projects for "${trimmed}"`,
+        description: "Open project tutorials with this query",
+        category: "Navigation",
+        icon: FolderCode,
+        action: () => router.push(`/projects?search=${encoded}`),
+      },
+    ];
+    return [...matched, ...searchActions];
+  }, [items, router, search]);
 
   const handleSearchChange = (val: string) => {
     setSearch(val);
