@@ -334,13 +334,6 @@ export const instructors: InstructorItem[] = [
   },
 ];
 
-export const teachingSteps = [
-  "Apply to become instructor",
-  "Build your first cohort outline",
-  "Record clear, practical lessons",
-  "Start earning with every signup",
-];
-
 export const companyLogos = [
   "NETFLIX",
   "YouTube",
