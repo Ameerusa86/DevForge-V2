@@ -165,7 +165,7 @@ type PendingBulkAction = {
   payload: BulkUpdatePayload;
 };
 
-type SortMode = "newest" | "oldest" | "stale-first" | "health-low";
+type SortMode = "newest" | "oldest";
 
 type InstructorWorkload = {
   instructor: string;
@@ -315,54 +315,6 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
     if (filter === "no-enrollments") return course.enrollments === 0;
     if (filter === "unrated") return course.rating <= 0;
     return true;
-  };
-
-  const calculateHealthScore = (course: AdminCourse) => {
-    const statusScore =
-      course.status === "PUBLISHED" ? 30 : course.status === "DRAFT" ? 16 : 8;
-    const contentScore = Math.min(
-      25,
-      course.lessons * 2 + course.modules * 1.5,
-    );
-    const mediaScore = course.imageUrl ? 10 : 0;
-    const tractionScore = Math.min(20, course.enrollments * 2);
-    const qualityScore = Math.min(15, (course.rating / 5) * 15);
-
-    return Math.round(
-      statusScore + contentScore + mediaScore + tractionScore + qualityScore,
-    );
-  };
-
-  const getHealthTone = (score: number) => {
-    if (score >= 80) return "text-emerald-600";
-    if (score >= 60) return "text-amber-600";
-    return "text-rose-600";
-  };
-
-  const getFreshness = (updatedAt: string) => {
-    const updated = new Date(updatedAt).getTime();
-    const days = Math.max(
-      0,
-      Math.floor((Date.now() - updated) / (1000 * 60 * 60 * 24)),
-    );
-
-    if (days <= 7) {
-      return {
-        label: "Fresh",
-        sublabel: `${days}d`,
-        className: "text-emerald-600",
-      };
-    }
-
-    if (days <= 30) {
-      return {
-        label: "Aging",
-        sublabel: `${days}d`,
-        className: "text-amber-600",
-      };
-    }
-
-    return { label: "Stale", sublabel: `${days}d`, className: "text-rose-600" };
   };
 
   const toDateTimeLocalValue = (isoValue: string | null | undefined) => {
@@ -748,19 +700,9 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
         );
       }
 
-      if (sortMode === "oldest") {
-        return (
-          new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime()
-        );
-      }
-
-      if (sortMode === "stale-first") {
-        return (
-          new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime()
-        );
-      }
-
-      return calculateHealthScore(a) - calculateHealthScore(b);
+      return (
+        new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime()
+      );
     });
 
   const getStatusBadge = (status: string) => {
@@ -926,12 +868,6 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setSortMode("oldest")} className="text-xs font-semibold px-3.5 py-2 cursor-pointer">
                   Oldest Updated
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSortMode("stale-first")} className="text-xs font-semibold px-3.5 py-2 cursor-pointer">
-                  Stale First
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSortMode("health-low")} className="text-xs font-semibold px-3.5 py-2 cursor-pointer">
-                  Lowest Health First
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -1137,18 +1073,12 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
                     <TableHead>Price</TableHead>
                     <TableHead className="text-center">Lessons</TableHead>
                     <TableHead className="text-center">Enrollments</TableHead>
-                    <TableHead>Health</TableHead>
-                    <TableHead>Freshness</TableHead>
-                    <TableHead>Schedule</TableHead>
                     <TableHead>Rating</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredCourses.map((course) => {
-                    const healthScore = calculateHealthScore(course);
-                    const freshness = getFreshness(course.updatedAt);
-
                     return (
                       <TableRow key={course.id}>
                         <TableCell>
@@ -1196,57 +1126,6 @@ export function CatalogManager({ contentType }: { contentType: ContentType }) {
                             <Users className="h-4 w-4 text-muted-foreground" />
                             {course.enrollments}
                           </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`font-semibold ${getHealthTone(healthScore)}`}
-                            >
-                              {healthScore}
-                            </span>
-                            <span className="text-xs text-muted-foreground">
-                              /100
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex flex-col">
-                            <span
-                              className={`text-sm font-medium ${freshness.className}`}
-                            >
-                              {freshness.label}
-                            </span>
-                            <span className="text-xs text-muted-foreground">
-                              {freshness.sublabel}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          {course.schedule?.publishAt ||
-                          course.schedule?.unpublishAt ? (
-                            <div className="text-xs text-muted-foreground space-y-1">
-                              {course.schedule.publishAt ? (
-                                <p>
-                                  Publish:{" "}
-                                  {new Date(
-                                    course.schedule.publishAt,
-                                  ).toLocaleString()}
-                                </p>
-                              ) : null}
-                              {course.schedule.unpublishAt ? (
-                                <p>
-                                  Unpublish:{" "}
-                                  {new Date(
-                                    course.schedule.unpublishAt,
-                                  ).toLocaleString()}
-                                </p>
-                              ) : null}
-                            </div>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">
-                              No schedule
-                            </span>
-                          )}
                         </TableCell>
                         <TableCell>
                           {course.rating > 0 ? (
