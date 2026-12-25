@@ -52,6 +52,7 @@ import {
   StaggerGrid,
   StaggerItem,
 } from "@/components/marketing/motion-primitives";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getProxiedImageUrl } from "@/lib/s3-utils";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -506,21 +507,43 @@ function SectionHeading({
 export function MarketingHomePage() {
   const [courses, setCourses] = useState<HomeCourse[]>([]);
   const [projects, setProjects] = useState<HomeCourse[]>([]);
+  const [testimonials, setTestimonials] = useState<
+    Array<{
+      id: string;
+      rating: number;
+      comment: string;
+      createdAt: string;
+      user: { id: string; name: string; image?: string | null };
+      course: {
+        id: string;
+        title: string;
+        slug: string;
+        contentType?: "COURSE" | "PROJECT_TUTORIAL";
+      };
+    }>
+  >([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const fetchCatalog = async () => {
       try {
-        const [coursesRes, projectsRes] = await Promise.all([
+        const [coursesRes, projectsRes, reviewsRes] = await Promise.all([
           fetch("/api/courses", { cache: "no-store" }),
           fetch("/api/projects", { cache: "no-store" }),
+          fetch("/api/reviews?featured=true"),
         ]);
         if (coursesRes.ok) {
           setCourses((await coursesRes.json()) ?? []);
         }
         if (projectsRes.ok) {
           setProjects((await projectsRes.json()) ?? []);
+        }
+        if (reviewsRes.ok) {
+          const reviewsData = await reviewsRes.json();
+          if (Array.isArray(reviewsData?.reviews)) {
+            setTestimonials(reviewsData.reviews);
+          }
         }
       } catch (err) {
         console.error("Homepage catalog fetch error:", err);
@@ -658,29 +681,12 @@ export function MarketingHomePage() {
     },
   ];
 
-  const testimonials = [
-    {
-      quote:
-        "DevForge gave me the clearest path to landing my first dev role. The source code walkthroughs are second to none.",
-      name: "Sarah Mitchell",
-      role: "Junior Frontend Developer",
-    },
-    {
-      quote:
-        "Incredible platform. The project-based approach means I actually build things, not just watch videos.",
-      name: "James Okonkwo",
-      role: "Full Stack Engineer",
-    },
-    {
-      quote:
-        "I went from zero to deploying a production .NET API in 6 weeks. The instructor quality is exceptional.",
-      name: "Priya Sharma",
-      role: "Backend Developer",
-    },
-  ];
-
   const [testimonialIdx, setTestimonialIdx] = useState(0);
   const [testimonialDir, setTestimonialDir] = useState(1);
+
+  const safeTestimonialIdx =
+    testimonials.length > 0 ? testimonialIdx % testimonials.length : 0;
+  const activeTestimonial = testimonials[safeTestimonialIdx] ?? null;
 
   const goToTestimonial = (nextIdx: number, direction: number) => {
     setTestimonialDir(direction);
@@ -1308,167 +1314,213 @@ export function MarketingHomePage() {
         </section>
 
         {/* ═══════════════════════════════════════════════════════════════════
-            SECTION 8 — TESTIMONIALS
+            SECTION 8 — TESTIMONIALS (hidden when there are no real reviews)
         ═══════════════════════════════════════════════════════════════════ */}
-        <section className="py-16 lg:py-24 bg-[#0d0f14] border-b border-white/5 overflow-hidden">
-          <Reveal className="mx-auto max-w-[860px] px-4 sm:px-6 lg:px-8 text-center">
-            <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff6636] mb-6">
-              What Learners Say
-            </span>
+        {activeTestimonial ? (
+          <section className="py-16 lg:py-24 bg-[#0d0f14] border-b border-white/5 overflow-hidden">
+            <Reveal className="mx-auto max-w-[860px] px-4 sm:px-6 lg:px-8 text-center">
+              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff6636] mb-6">
+                What Learners Say
+              </span>
 
-            <Quote className="size-14 mx-auto text-[#ff6636]/20 fill-[#ff6636]/10 mb-6" />
+              <Quote className="size-14 mx-auto text-[#ff6636]/20 fill-[#ff6636]/10 mb-6" />
 
-            <div className="relative min-h-[12.5rem] flex flex-col justify-center">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={testimonialIdx}
-                  initial={{ opacity: 0, x: testimonialDir * 36 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: testimonialDir * -36 }}
-                  transition={{ duration: 0.34, ease: MOTION_EASE }}
-                >
-                  <blockquote className="text-lg sm:text-2xl font-semibold leading-relaxed text-gray-200 min-h-[6rem]">
-                    &ldquo;{testimonials[testimonialIdx]!.quote}&rdquo;
-                  </blockquote>
-
-                  <div className="flex flex-col items-center mt-8 gap-2">
-                    <div className="size-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-sm font-bold text-white">
-                      {testimonials[testimonialIdx]!.name
-                        .substring(0, 2)
-                        .toUpperCase()}
-                    </div>
-                    <p className="text-sm font-bold text-white">
-                      {testimonials[testimonialIdx]!.name}
-                    </p>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                      {testimonials[testimonialIdx]!.role}
-                    </p>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Controls */}
-            <div className="flex items-center justify-center gap-3 mt-8">
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.92 }}
-                onClick={() =>
-                  goToTestimonial(
-                    (testimonialIdx - 1 + testimonials.length) %
-                      testimonials.length,
-                    -1,
-                  )
-                }
-                className="size-10 rounded-full border border-white/10 hover:bg-white/5 flex items-center justify-center text-white transition-colors duration-200"
-                aria-label="Previous testimonial"
-              >
-                <ChevronLeft className="size-5" />
-              </motion.button>
-              <div className="flex items-center gap-2">
-                {testimonials.map((_, i) => {
-                  const active = i === testimonialIdx;
-                  return (
-                    <button
-                      type="button"
-                      key={i}
-                      onClick={() =>
-                        goToTestimonial(i, i >= testimonialIdx ? 1 : -1)
-                      }
-                      className="relative h-2 w-5 rounded-full overflow-hidden flex items-center justify-center"
-                      aria-label={`Testimonial ${i + 1}`}
+              <div className="relative min-h-[12.5rem] flex flex-col justify-center">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={activeTestimonial.id}
+                    initial={{ opacity: 0, x: testimonialDir * 36 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: testimonialDir * -36 }}
+                    transition={{ duration: 0.34, ease: MOTION_EASE }}
+                  >
+                    <div
+                      className="flex items-center justify-center gap-1 mb-4"
+                      aria-label={`${activeTestimonial.rating} out of 5 stars`}
                     >
-                      <span
-                        className={`block h-2 rounded-full transition-all duration-300 ${
-                          active ? "w-5 bg-white/15" : "w-2 bg-white/25 hover:bg-white/40"
-                        }`}
-                      />
-                      {active && (
-                        <motion.span
-                          layoutId="testimonial-active-dot"
-                          transition={{
-                            type: "spring",
-                            stiffness: 400,
-                            damping: 30,
-                          }}
-                          className="absolute inset-0 rounded-full bg-[#ff6636]"
+                      {Array.from({ length: 5 }).map((_, starIdx) => (
+                        <Star
+                          key={starIdx}
+                          className={`size-4 ${
+                            starIdx < activeTestimonial.rating
+                              ? "text-[#ff6636] fill-[#ff6636]"
+                              : "text-white/20"
+                          }`}
                         />
-                      )}
-                    </button>
-                  );
-                })}
+                      ))}
+                    </div>
+
+                    <blockquote className="text-lg sm:text-2xl font-semibold leading-relaxed text-gray-200 min-h-[6rem]">
+                      &ldquo;{activeTestimonial.comment}&rdquo;
+                    </blockquote>
+
+                    <div className="flex flex-col items-center mt-8 gap-2">
+                      <Avatar className="size-12 border border-white/10">
+                        {activeTestimonial.user.image ? (
+                          <AvatarImage
+                            src={getProxiedImageUrl(activeTestimonial.user.image)}
+                            alt={activeTestimonial.user.name}
+                            className="object-cover"
+                          />
+                        ) : null}
+                        <AvatarFallback className="bg-white/5 text-sm font-bold text-white">
+                          {activeTestimonial.user.name
+                            .split(" ")
+                            .map((part) => part[0])
+                            .join("")
+                            .slice(0, 2)
+                            .toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <p className="text-sm font-bold text-white">
+                        {activeTestimonial.user.name}
+                      </p>
+                      <Link
+                        href={`${
+                          activeTestimonial.course.contentType ===
+                          "PROJECT_TUTORIAL"
+                            ? "/projects"
+                            : "/courses"
+                        }/${activeTestimonial.course.slug}`}
+                        className="text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-[#ff6636] transition-colors"
+                      >
+                        {activeTestimonial.course.title}
+                      </Link>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.92 }}
-                onClick={() =>
-                  goToTestimonial(
-                    (testimonialIdx + 1) % testimonials.length,
-                    1,
-                  )
-                }
-                className="size-10 rounded-full border border-white/10 hover:bg-white/5 flex items-center justify-center text-white transition-colors duration-200"
-                aria-label="Next testimonial"
-              >
-                <ChevronRight className="size-5" />
-              </motion.button>
-            </div>
-          </Reveal>
-        </section>
+
+              {/* Controls */}
+              {testimonials.length > 1 ? (
+                <div className="flex items-center justify-center gap-3 mt-8">
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.92 }}
+                    onClick={() =>
+                      goToTestimonial(
+                        (safeTestimonialIdx - 1 + testimonials.length) %
+                          testimonials.length,
+                        -1,
+                      )
+                    }
+                    className="size-10 rounded-full border border-white/10 hover:bg-white/5 flex items-center justify-center text-white transition-colors duration-200"
+                    aria-label="Previous testimonial"
+                  >
+                    <ChevronLeft className="size-5" />
+                  </motion.button>
+                  <div className="flex items-center gap-2">
+                    {testimonials.map((review, i) => {
+                      const active = i === safeTestimonialIdx;
+                      return (
+                        <button
+                          type="button"
+                          key={review.id}
+                          onClick={() =>
+                            goToTestimonial(
+                              i,
+                              i >= safeTestimonialIdx ? 1 : -1,
+                            )
+                          }
+                          className="relative h-2 w-5 rounded-full overflow-hidden flex items-center justify-center"
+                          aria-label={`Testimonial ${i + 1}`}
+                        >
+                          <span
+                            className={`block h-2 rounded-full transition-all duration-300 ${
+                              active
+                                ? "w-5 bg-white/15"
+                                : "w-2 bg-white/25 hover:bg-white/40"
+                            }`}
+                          />
+                          {active && (
+                            <motion.span
+                              layoutId="testimonial-active-dot"
+                              transition={{
+                                type: "spring",
+                                stiffness: 400,
+                                damping: 30,
+                              }}
+                              className="absolute inset-0 rounded-full bg-[#ff6636]"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.92 }}
+                    onClick={() =>
+                      goToTestimonial(
+                        (safeTestimonialIdx + 1) % testimonials.length,
+                        1,
+                      )
+                    }
+                    className="size-10 rounded-full border border-white/10 hover:bg-white/5 flex items-center justify-center text-white transition-colors duration-200"
+                    aria-label="Next testimonial"
+                  >
+                    <ChevronRight className="size-5" />
+                  </motion.button>
+                </div>
+              ) : null}
+            </Reveal>
+          </section>
+        ) : null}
 
         {/* ═══════════════════════════════════════════════════════════════════
-            SECTION 9 — CTA BANNERS (Instructor + Corporate)
+            SECTION 9 — CTA BANNERS (Projects + Community)
         ═══════════════════════════════════════════════════════════════════ */}
         <section className="py-16 lg:py-20 bg-background border-b border-border/40">
           <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
             <StaggerGrid className="grid gap-6 md:grid-cols-2" stagger={0.1}>
-              {/* Become an instructor */}
+              {/* Build real projects */}
               <StaggerItem hoverLift className="h-full">
                 <div className="group relative h-full overflow-hidden rounded-3xl border border-violet-500/20 bg-gradient-to-br from-violet-500/10 via-violet-500/5 to-transparent p-8 flex flex-col gap-6 hover:border-violet-500/40 hover:shadow-xl hover:shadow-violet-500/5 transition-all duration-300">
                   <div className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-violet-500/10 blur-3xl transition-transform duration-500 group-hover:scale-125" />
                   <div className="relative space-y-2">
                     <span className="text-[9px] font-bold uppercase tracking-widest text-violet-400">
-                      Join Our Team
+                      Hands-On Learning
                     </span>
                     <h3 className="text-xl font-extrabold text-foreground">
-                      Become an Instructor
+                      Build Real Projects
                     </h3>
                     <p className="text-xs font-semibold text-muted-foreground leading-relaxed max-w-sm">
-                      Share your expertise with thousands of active learners. Earn
-                      revenue on every enrollment with zero upfront cost.
+                      Go beyond passive videos with end-to-end project tutorials
+                      featuring full source code, live demos, and step-by-step
+                      walkthroughs.
                     </p>
                   </div>
                   <Link
-                    href="/contact"
+                    href="/projects"
                     className="group/cta relative self-start inline-flex items-center gap-2 rounded-xl bg-violet-600 hover:bg-violet-700 px-6 py-3 text-xs font-bold text-white transition-colors duration-200"
                   >
-                    Apply as Instructor{" "}
+                    Explore Projects{" "}
                     <ArrowRight className="size-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
                   </Link>
                 </div>
               </StaggerItem>
 
-              {/* DevForge for teams */}
+              {/* Join the community */}
               <StaggerItem hoverLift className="h-full">
                 <div className="group relative h-full overflow-hidden rounded-3xl border border-[#ff6636]/20 bg-gradient-to-br from-[#ff6636]/10 via-[#ff6636]/5 to-transparent p-8 flex flex-col gap-6 hover:border-[#ff6636]/40 hover:shadow-xl hover:shadow-[#ff6636]/5 transition-all duration-300">
                   <div className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-[#ff6636]/10 blur-3xl transition-transform duration-500 group-hover:scale-125" />
                   <div className="relative space-y-2">
                     <span className="text-[9px] font-bold uppercase tracking-widest text-[#ff6636]">
-                      Corporate Solutions
+                      Direct From the Creator
                     </span>
                     <h3 className="text-xl font-extrabold text-foreground">
-                      DevForge for Teams
+                      Join the Community
                     </h3>
                     <p className="text-xs font-semibold text-muted-foreground leading-relaxed max-w-sm">
-                      Custom learning paths, team dashboards, and verified
-                      completions to track and grow engineering capacity.
+                      Ask questions, share what you&apos;re building, and
+                      suggest the next course or tutorial topic directly.
                     </p>
                   </div>
                   <Link
-                    href="/pricing"
+                    href="/community"
                     className="group/cta relative self-start inline-flex items-center gap-2 rounded-xl bg-[#ff6636] hover:bg-[#e95a2b] px-6 py-3 text-xs font-bold text-white transition-colors duration-200"
                   >
-                    Explore Pathways{" "}
+                    Visit Community{" "}
                     <ArrowRight className="size-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
                   </Link>
                 </div>

@@ -17,18 +17,10 @@ import {
   Sparkles,
   UserRound,
 } from "lucide-react";
-import {
-  FaFacebookF,
-  FaGithub,
-  FaInstagram,
-  FaLinkedinIn,
-  FaTwitter,
-  FaYoutube,
-} from "react-icons/fa";
+import { FaGithub, FaLinkedinIn } from "react-icons/fa";
 
 import {
   footerColumns,
-  footerStats,
   socialLinks,
   topNavLinks,
 } from "@/components/marketing/home-data";
@@ -50,13 +42,54 @@ import {
 } from "@/components/ui/sheet";
 
 const socialIconMap = {
-  Facebook: FaFacebookF,
-  Instagram: FaInstagram,
   LinkedIn: FaLinkedinIn,
   GitHub: FaGithub,
-  Twitter: FaTwitter,
-  YouTube: FaYoutube,
 };
+
+type PublicStats = {
+  courses: number;
+  projects: number;
+  learners: number;
+};
+
+let cachedPublicStats: PublicStats | null = null;
+let publicStatsPromise: Promise<PublicStats | null> | null = null;
+
+function loadPublicStats(): Promise<PublicStats | null> {
+  if (cachedPublicStats) return Promise.resolve(cachedPublicStats);
+  if (!publicStatsPromise) {
+    publicStatsPromise = fetch("/api/stats")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: Partial<PublicStats> | null) => {
+        if (
+          data &&
+          typeof data.courses === "number" &&
+          typeof data.projects === "number" &&
+          typeof data.learners === "number"
+        ) {
+          cachedPublicStats = {
+            courses: data.courses,
+            projects: data.projects,
+            learners: data.learners,
+          };
+          return cachedPublicStats;
+        }
+        return null;
+      })
+      .catch(() => null)
+      .finally(() => {
+        publicStatsPromise = null;
+      });
+  }
+  return publicStatsPromise;
+}
+
+function formatStatValue(value: number): string {
+  return new Intl.NumberFormat("en-US", {
+    notation: value >= 10000 ? "compact" : "standard",
+    maximumFractionDigits: 1,
+  }).format(value);
+}
 
 const primaryButtonClassName =
   "inline-flex h-9 items-center justify-center rounded-lg bg-[#ff6636] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#e95a2b]";
@@ -185,7 +218,9 @@ export function MarketingPublicHeader({
           : "border-border/40 bg-background/80",
       )}
     >
-      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
+      {mounted ? (
+        <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
+      ) : null}
       <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Left: Brand + primary navigation */}
         <div className="flex min-w-0 items-center gap-8">
@@ -257,18 +292,19 @@ export function MarketingPublicHeader({
             </div>
           ) : null}
 
-          {/* Mobile Drawer Trigger */}
-          <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-9 rounded-lg text-muted-foreground hover:bg-muted/70 hover:text-foreground lg:hidden"
-              >
-                <Menu className="size-5" />
-                <span className="sr-only">Open navigation</span>
-              </Button>
-            </SheetTrigger>
+          {/* Mobile Drawer Trigger (mounted-only to avoid Radix aria-controls hydration mismatch) */}
+          {mounted ? (
+            <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-9 rounded-lg text-muted-foreground hover:bg-muted/70 hover:text-foreground lg:hidden"
+                >
+                  <Menu className="size-5" />
+                  <span className="sr-only">Open navigation</span>
+                </Button>
+              </SheetTrigger>
             <SheetContent
               side="right"
               className="w-[min(22rem,100vw)] border-l border-border/60 bg-background/95 backdrop-blur-md"
@@ -390,6 +426,19 @@ export function MarketingPublicHeader({
               </div>
             </SheetContent>
           </Sheet>
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              disabled
+              aria-label="Open navigation"
+              className="size-9 rounded-lg text-muted-foreground lg:hidden"
+            >
+              <Menu className="size-5" />
+              <span className="sr-only">Open navigation</span>
+            </Button>
+          )}
         </div>
       </div>
     </header>
@@ -397,6 +446,40 @@ export function MarketingPublicHeader({
 }
 
 export function MarketingPublicFooter() {
+  const [stats, setStats] = useState<PublicStats | null>(cachedPublicStats);
+
+  useEffect(() => {
+    let active = true;
+    void loadPublicStats().then((result) => {
+      if (active && result) {
+        setStats(result);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const dynamicFooterStats = [
+    {
+      label: "Published courses",
+      value: stats ? formatStatValue(stats.courses) : "—",
+    },
+    {
+      label: "Project tutorials",
+      value: stats ? formatStatValue(stats.projects) : "—",
+    },
+    {
+      label: "Active learners",
+      value: stats ? formatStatValue(stats.learners) : "—",
+    },
+  ];
+
+  const ctaHeadline =
+    stats && stats.learners >= 100
+      ? `Start learning with ${formatStatValue(stats.learners)}+ learners worldwide.`
+      : "Start learning real-world skills by building projects.";
+
   return (
     <footer className="bg-background text-foreground">
       {/* ── Top CTA band ─────────────────────────────────────────── */}
@@ -405,7 +488,7 @@ export function MarketingPublicFooter() {
           <div className="text-white text-left">
             <p className="text-xs font-bold uppercase tracking-widest text-white/70 mb-1">Ready to level up?</p>
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Start learning with 67k+ students worldwide.
+              {ctaHeadline}
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -429,7 +512,7 @@ export function MarketingPublicFooter() {
       <div className="border-b border-border/60 bg-muted/20">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-3 gap-6 divide-x divide-border/60">
-            {footerStats.map((stat) => (
+            {dynamicFooterStats.map((stat) => (
               <div key={stat.label} className="text-center px-4">
                 <p className="text-3xl font-extrabold tracking-tight text-foreground">{stat.value}</p>
                 <p className="mt-1 text-xs font-semibold text-muted-foreground">{stat.label}</p>

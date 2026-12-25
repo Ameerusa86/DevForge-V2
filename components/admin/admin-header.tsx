@@ -12,6 +12,7 @@ import {
   Cpu,
   DollarSign,
   FileText,
+  FolderCode,
   FolderTree,
   LayoutDashboard,
   Mail,
@@ -27,6 +28,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { UserDropdown } from "@/components/user-dropdown";
 import { NotificationBell } from "@/components/notification-bell";
+import { ThemeToggle } from "@/components/themeToggle";
 import { authClient } from "@/lib/auth-client";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -40,8 +42,10 @@ const titleMap: Array<[RegExp, string]> = [
   [/^\/admin\/analytics/, "Analytics"],
   [/^\/admin\/users/, "Users"],
   [/^\/admin\/courses/, "Courses"],
+  [/^\/admin\/projects/, "Projects"],
   [/^\/admin\/categories/, "Categories"],
   [/^\/admin\/enrollments/, "Enrollments"],
+  [/^\/admin\/orders/, "Orders"],
   [/^\/admin\/content/, "Content"],
   [/^\/admin\/schedule/, "Schedule"],
   [/^\/admin\/messages/, "Messages"],
@@ -59,8 +63,10 @@ const adminQuickJumpItems = [
   { title: "Users", description: "Manage learners, instructors, and roles", href: "/admin/users", icon: Users, keywords: "students accounts suspend" },
   { title: "Courses", description: "Create, edit, and publish courses", href: "/admin/courses", icon: BookOpen, keywords: "curriculum lessons modules" },
   { title: "Create Course", description: "Start authoring a new course", href: "/admin/courses/create", icon: BookOpen, keywords: "new add course" },
+  { title: "Projects", description: "Create, edit, and publish project tutorials", href: "/admin/projects", icon: FolderCode, keywords: "project tutorials repos demos" },
   { title: "Categories", description: "Manage course categories and icons", href: "/admin/categories", icon: FolderTree, keywords: "topics tags taxonomy" },
   { title: "Enrollments", description: "Review student enrollments & progress", href: "/admin/enrollments", icon: Users, keywords: "students progress" },
+  { title: "Orders", description: "View payments, orders, and billing history", href: "/admin/orders", icon: DollarSign, keywords: "payments invoices revenue stripe" },
   { title: "Content", description: "Cross-course lesson QA, readiness audit, and content inspector", href: "/admin/content", icon: FileText, keywords: "content audit qa lessons drafts videos quizzes" },
   { title: "Schedule", description: "Manage live sessions & workshops", href: "/admin/schedule", icon: Calendar, keywords: "events live stream" },
   { title: "Messages", description: "Direct support conversations", href: "/admin/messages", icon: MessageSquare, keywords: "inbox chat support" },
@@ -143,24 +149,25 @@ export function AdminHeader({ title }: AdminHeaderProps) {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      setOpen(false);
+      inputRef.current?.blur();
+      return;
+    }
+    if (filteredItems.length === 0) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOpen(true);
-      setSelectedIndex((prev) =>
-        (prev + 1) % Math.max(1, filteredItems.length),
-      );
+      setSelectedIndex((prev) => (prev + 1) % filteredItems.length);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setOpen(true);
-      setSelectedIndex((prev) =>
-        prev - 1 < 0 ? Math.max(0, filteredItems.length - 1) : prev - 1,
+      setSelectedIndex(
+        (prev) => (prev - 1 + filteredItems.length) % filteredItems.length,
       );
     } else if (e.key === "Enter" && filteredItems[selectedIndex]) {
       e.preventDefault();
       navigateTo(filteredItems[selectedIndex].href);
-    } else if (e.key === "Escape") {
-      setOpen(false);
-      inputRef.current?.blur();
     }
   };
 
@@ -282,12 +289,12 @@ export function AdminHeader({ title }: AdminHeaderProps) {
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center justify-end gap-3 shrink-0">
+        <div className="flex items-center justify-end gap-2 shrink-0">
           <Link
             href="/dashboard"
             className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-card px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-foreground hover:border-[#ff6636]/40 hover:text-[#ff6636] transition-colors"
           >
-            Learner View
+            Learner Workspace
           </Link>
 
           <Badge
@@ -298,12 +305,22 @@ export function AdminHeader({ title }: AdminHeaderProps) {
             Live admin mode
           </Badge>
 
-          <NotificationBell />
+          <ThemeToggle
+            variant="ghost"
+            className="size-9 rounded-lg text-muted-foreground hover:bg-muted/70 hover:text-foreground transition-colors"
+          />
+
+          <NotificationBell
+            variant="ghost"
+            className="size-9 rounded-lg text-muted-foreground hover:bg-muted/70 hover:text-foreground transition-colors"
+            iconClassName="size-4"
+          />
 
           {/* User Menu */}
           {session?.user && (
-            <div className="border-l border-border/60 pl-3">
+            <div className="border-l border-border/60 pl-2">
               <UserDropdown
+                size="sm"
                 user={{
                   id: session.user.id,
                   name: session.user.name,

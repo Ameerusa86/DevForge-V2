@@ -182,27 +182,27 @@ export function CommandPalette({
       // Categories
       {
         id: "cat-frontend",
-        title: "Frontend Development",
+        title: "Frontend",
         description: "React, Next.js, TypeScript, Tailwind CSS",
         category: "Categories",
         icon: Code2,
-        action: () => router.push("/courses?category=Frontend"),
+        action: () => router.push("/courses?categories=FRONTEND"),
       },
       {
         id: "cat-backend",
-        title: "Backend & Systems",
+        title: "Backend",
         description: "Node.js, PostgreSQL, Prisma, Cloud Architecture",
         category: "Categories",
         icon: Layers3,
-        action: () => router.push("/courses?category=Backend"),
+        action: () => router.push("/courses?categories=BACKEND"),
       },
       {
         id: "cat-fullstack",
-        title: "Fullstack Engineering",
+        title: "Full Stack",
         description: "End-to-end web development paths",
         category: "Categories",
         icon: Zap,
-        action: () => router.push("/courses?category=Fullstack"),
+        action: () => router.push("/courses?categories=FULL_STACK"),
       },
 
       // Preferences

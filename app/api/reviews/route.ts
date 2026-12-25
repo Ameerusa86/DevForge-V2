@@ -103,16 +103,75 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// GET /api/reviews?courseId=xxx - Get reviews for a course
+// GET /api/reviews?courseId=xxx | ?userId=xxx | ?featured=true - Get reviews
 export async function GET(req: NextRequest) {
   try {
     const searchParams = req.nextUrl.searchParams;
+    const featured = searchParams.get("featured") === "true";
     const courseId = searchParams.get("courseId");
     const userId = searchParams.get("userId");
 
+    if (featured) {
+      const requestedLimit = Number.parseInt(
+        searchParams.get("limit") || "6",
+        10,
+      );
+      const limit = Number.isFinite(requestedLimit)
+        ? Math.min(Math.max(requestedLimit, 1), 12)
+        : 6;
+
+      const candidateReviews = await prisma.review.findMany({
+        where: {
+          rating: { gte: 4 },
+          comment: { not: null },
+          course: { status: "PUBLISHED" },
+        },
+        select: {
+          id: true,
+          rating: true,
+          comment: true,
+          createdAt: true,
+          user: {
+            select: {
+              id: true,
+              name: true,
+              image: true,
+            },
+          },
+          course: {
+            select: {
+              id: true,
+              title: true,
+              slug: true,
+              contentType: true,
+            },
+          },
+        },
+        orderBy: [{ rating: "desc" }, { createdAt: "desc" }],
+        take: limit * 2,
+      });
+
+      const reviews = candidateReviews
+        .map((review) => ({
+          ...review,
+          comment: review.comment?.trim() ?? "",
+        }))
+        .filter((review) => review.comment.length > 0)
+        .slice(0, limit);
+
+      return NextResponse.json(
+        { reviews },
+        {
+          headers: {
+            "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+          },
+        },
+      );
+    }
+
     if (!courseId && !userId) {
       return NextResponse.json(
-        { error: "Either courseId or userId is required" },
+        { error: "Either courseId, userId, or featured=true is required" },
         { status: 400 },
       );
     }

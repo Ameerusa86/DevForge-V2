@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { CheckCircle2, Shield } from "lucide-react";
 
 import { MarketingPublicHeader } from "@/components/marketing/public-chrome";
-import { cn } from "@/lib/utils";
 
 export function MarketingAuthShell({
   mode,

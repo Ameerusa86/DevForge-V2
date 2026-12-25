@@ -354,12 +354,12 @@ export const companyLogos = [
 
 export const footerColumns: FooterColumn[] = [
   {
-    title: "Top 4 Category",
+    title: "Top Categories",
     links: [
-      { label: "Development", href: "/courses" },
-      { label: "Finance & Accounting", href: "/courses" },
-      { label: "Design", href: "/courses" },
-      { label: "Business", href: "/courses" },
+      { label: "Frontend", href: "/courses?categories=FRONTEND" },
+      { label: "Backend", href: "/courses?categories=BACKEND" },
+      { label: "Full Stack", href: "/courses?categories=FULL_STACK" },
+      { label: "Python", href: "/courses?categories=PYTHON" },
     ],
   },
   {
@@ -367,8 +367,8 @@ export const footerColumns: FooterColumn[] = [
     links: [
       { label: "Courses", href: "/courses" },
       { label: "Project Tutorials", href: "/projects" },
+      { label: "Community", href: "/community" },
       { label: "About", href: "/about" },
-      { label: "Contact", href: "/contact" },
     ],
   },
   {
@@ -377,15 +377,9 @@ export const footerColumns: FooterColumn[] = [
       { label: "Help Center", href: "/contact" },
       { label: "System Status", href: "/status" },
       { label: "Pricing", href: "/pricing" },
-      { label: "FAQs", href: "/contact" },
+      { label: "Contact", href: "/contact" },
     ],
   },
-];
-
-export const footerStats = [
-  { value: "6.3k", label: "Online courses" },
-  { value: "26k", label: "Certified instructors" },
-  { value: "99.9%", label: "Success rate" },
 ];
 
 export const recentPlanBullets = [
