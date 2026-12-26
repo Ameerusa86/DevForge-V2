@@ -177,7 +177,7 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
   return (
     <div
       className={cn(
-        "relative hidden h-screen border-r border-border/50 bg-card text-foreground transition-all duration-300 md:flex flex-col shrink-0 select-none z-40",
+        "sticky top-0 hidden h-dvh border-r border-border/50 bg-card text-foreground transition-all duration-300 md:flex flex-col shrink-0 select-none z-40",
         isCollapsed ? "w-16" : "w-72",
         className,
       )}
@@ -234,7 +234,7 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
       </div>
 
       {/* Navigation Group Items */}
-      <ScrollArea className="flex-1 px-3 py-4">
+      <ScrollArea className="min-h-0 flex-1 px-3 py-4">
         <nav className="flex flex-col gap-6">
           {sidebarGroups.map((group) => (
             <div key={group.title} className="space-y-2">

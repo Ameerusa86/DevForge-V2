@@ -27,17 +27,17 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="admin-theme flex min-h-screen overflow-hidden bg-background text-foreground">
+    <div className="admin-theme flex h-dvh overflow-hidden bg-background text-foreground">
       {/* Sidebar */}
       <AdminSidebar />
 
       {/* Main Content */}
-      <div className="admin-main flex flex-1 flex-col overflow-hidden">
+      <div className="admin-main flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* Header */}
         <AdminHeader />
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto bg-transparent">
+        <main className="min-h-0 flex-1 overflow-y-auto bg-transparent">
           <div className="page-shell-full min-h-full pb-10 pt-5 lg:pb-12 lg:pt-7">
             {children}
           </div>
