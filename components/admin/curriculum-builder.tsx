@@ -54,6 +54,10 @@ import { RichTextRenderer } from "@/components/editor/RichTextRenderer";
 import {
   ArrowLeft,
   Video,
+  VideoOff,
+  AlertCircle,
+  CheckCircle2,
+  ExternalLink,
   Award,
   Plus,
   Edit2,
@@ -70,6 +74,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { extractYouTubeId, getYouTubeEmbedUrl } from "@/lib/youtube";
 import {
   normalizeCoursePhases,
   resolveCoursePhaseId,
@@ -173,12 +178,27 @@ export function CurriculumBuilder({
   const [groupModulesByPhase, setGroupModulesByPhase] = useState(false);
   const [lessonPhaseFilter, setLessonPhaseFilter] = useState<string>("all");
   const [lessonModuleFilter, setLessonModuleFilter] = useState<string>("all");
+  const [lessonVideoFilter, setLessonVideoFilter] = useState<
+    "all" | "with_video" | "missing_video"
+  >("all");
+  const [isVideoDialogOpen, setIsVideoDialogOpen] = useState(false);
+  const [videoDialogLesson, setVideoDialogLesson] = useState<{
+    id: string;
+    title: string;
+    hasExisting: boolean;
+  } | null>(null);
+  const [videoForm, setVideoForm] = useState({
+    videoUrl: "",
+    durationMinutes: "",
+  });
+  const [isVideoSaving, setIsVideoSaving] = useState(false);
   const [showUnassignedHeader, setShowUnassignedHeader] = useState(true);
   const [showAdvancedLessonFields, setShowAdvancedLessonFields] =
     useState(false);
   const [draggingModuleId, setDraggingModuleId] = useState<string | null>(null);
   const [draggingLessonId, setDraggingLessonId] = useState<string | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
+  const videoInputRef = useRef<HTMLInputElement | null>(null);
   const moduleFormCardRef = useRef<HTMLDivElement | null>(null);
   const moduleTitleInputRef = useRef<HTMLInputElement | null>(null);
   const handledDeepLinkRef = useRef(false);
@@ -307,6 +327,19 @@ export function CurriculumBuilder({
     [lessons],
   );
 
+  const lessonVideoCounts = useMemo(() => {
+    let withVideo = 0;
+    let missingVideo = 0;
+    for (const lesson of lessons) {
+      if (extractYouTubeId(lesson.videoUrl)) {
+        withVideo += 1;
+      } else {
+        missingVideo += 1;
+      }
+    }
+    return { withVideo, missingVideo };
+  }, [lessons]);
+
   const filteredLessons = useMemo(() => {
     return sortedLessons.filter((lesson) => {
       if (lessonModuleFilter === "unassigned" && lesson.moduleId) {
@@ -318,6 +351,16 @@ export function CurriculumBuilder({
         lesson.moduleId !== lessonModuleFilter
       ) {
         return false;
+      }
+
+      if (lessonVideoFilter === "with_video") {
+        if (!extractYouTubeId(lesson.videoUrl)) {
+          return false;
+        }
+      } else if (lessonVideoFilter === "missing_video") {
+        if (extractYouTubeId(lesson.videoUrl)) {
+          return false;
+        }
       }
 
       if (lessonPhaseFilter !== "all") {
@@ -334,7 +377,14 @@ export function CurriculumBuilder({
 
       return true;
     });
-  }, [sortedLessons, lessonModuleFilter, lessonPhaseFilter, phases, moduleMap]);
+  }, [
+    sortedLessons,
+    lessonModuleFilter,
+    lessonVideoFilter,
+    lessonPhaseFilter,
+    phases,
+    moduleMap,
+  ]);
 
   const allFilteredSelected =
     filteredLessons.length > 0 &&
@@ -831,6 +881,147 @@ export function CurriculumBuilder({
       });
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!isVideoDialogOpen) return;
+
+    const timeoutId = window.setTimeout(() => {
+      videoInputRef.current?.focus();
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [isVideoDialogOpen]);
+
+  const quickVideoTrimmed = videoForm.videoUrl.trim();
+  const quickVideoId = useMemo(
+    () => extractYouTubeId(quickVideoTrimmed),
+    [quickVideoTrimmed],
+  );
+  const quickVideoEmbedUrl = useMemo(
+    () => getYouTubeEmbedUrl(quickVideoTrimmed),
+    [quickVideoTrimmed],
+  );
+  const isQuickVideoInvalid = quickVideoTrimmed.length > 0 && !quickVideoId;
+
+  const openQuickVideoDialog = (lesson: Lesson) => {
+    setVideoDialogLesson({
+      id: lesson.id,
+      title: lesson.title,
+      hasExisting: Boolean(lesson.videoUrl?.trim()),
+    });
+    setVideoForm({
+      videoUrl: lesson.videoUrl || "",
+      durationMinutes: lesson.durationSeconds
+        ? String(Math.round(lesson.durationSeconds / 60))
+        : "",
+    });
+    setIsVideoDialogOpen(true);
+  };
+
+  const handleSaveQuickVideo = async () => {
+    if (!videoDialogLesson) return;
+
+    const trimmedUrl = videoForm.videoUrl.trim();
+    if (trimmedUrl && !extractYouTubeId(trimmedUrl)) {
+      toast.error("Invalid YouTube link", {
+        description:
+          "Enter a valid YouTube URL (watch, youtu.be, shorts, embed) or 11-character video ID.",
+      });
+      return;
+    }
+
+    const rawDuration = videoForm.durationMinutes.trim();
+    let durationSeconds: number | null = null;
+    if (rawDuration !== "") {
+      const parsedMinutes = Number(rawDuration);
+      if (
+        !Number.isFinite(parsedMinutes) ||
+        !Number.isInteger(parsedMinutes) ||
+        parsedMinutes <= 0
+      ) {
+        toast.error("Invalid duration", {
+          description: "Enter a whole number of minutes greater than 0.",
+        });
+        return;
+      }
+      durationSeconds = parsedMinutes * 60;
+    }
+
+    setIsVideoSaving(true);
+    try {
+      const response = await fetch(
+        `/api/admin/lessons/${videoDialogLesson.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            videoUrl: trimmedUrl || null,
+            durationSeconds,
+          }),
+        },
+      );
+
+      if (!response.ok) throw new Error("Failed to update YouTube link");
+
+      const updated = await response.json();
+      setLessons((prev) =>
+        prev.map((l) => (l.id === videoDialogLesson.id ? updated : l)),
+      );
+
+      toast.success(
+        trimmedUrl ? "YouTube link saved" : "YouTube link removed",
+        {
+          description: videoDialogLesson.title,
+        },
+      );
+      setIsVideoDialogOpen(false);
+      setVideoDialogLesson(null);
+    } catch (error) {
+      toast.error("Failed to save YouTube link", {
+        description: error instanceof Error ? error.message : "Unknown error",
+      });
+    } finally {
+      setIsVideoSaving(false);
+    }
+  };
+
+  const handleRemoveQuickVideo = async () => {
+    if (!videoDialogLesson) return;
+
+    setIsVideoSaving(true);
+    try {
+      const response = await fetch(
+        `/api/admin/lessons/${videoDialogLesson.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            videoUrl: null,
+            durationSeconds: null,
+          }),
+        },
+      );
+
+      if (!response.ok) throw new Error("Failed to remove YouTube link");
+
+      const updated = await response.json();
+      setLessons((prev) =>
+        prev.map((l) => (l.id === videoDialogLesson.id ? updated : l)),
+      );
+
+      toast.success("YouTube link removed", {
+        description: videoDialogLesson.title,
+      });
+      setIsVideoDialogOpen(false);
+      setVideoDialogLesson(null);
+    } catch (error) {
+      toast.error("Failed to remove YouTube link", {
+        description: error instanceof Error ? error.message : "Unknown error",
+      });
+    } finally {
+      setIsVideoSaving(false);
     }
   };
 
@@ -1847,9 +2038,7 @@ export function CurriculumBuilder({
         </CardHeader>
 
         <CardContent className="p-0">
-          {!isLoading &&
-            lessons.length > 0 &&
-            (phases.length > 0 || modules.length > 0) && (
+          {!isLoading && lessons.length > 0 && (
               <div className="px-6 py-3 border-y border-border/50 bg-muted/5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   {phases.length > 0 && (
@@ -1928,9 +2117,44 @@ export function CurriculumBuilder({
                       </SelectContent>
                     </Select>
                   )}
+
+                  <Select
+                    value={lessonVideoFilter}
+                    onValueChange={(value) =>
+                      setLessonVideoFilter(
+                        value as "all" | "with_video" | "missing_video",
+                      )
+                    }
+                  >
+                    <SelectTrigger
+                      aria-label="Filter lessons by YouTube link"
+                      className="h-8 min-w-[170px] rounded-xl border-border bg-background px-3 text-[11px] font-semibold focus-visible:ring-0"
+                    >
+                      <SelectValue placeholder="All Videos" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl">
+                      <SelectItem value="all" className="text-xs font-semibold">
+                        All Videos ({lessons.length})
+                      </SelectItem>
+                      <SelectItem
+                        value="with_video"
+                        className="text-xs font-semibold"
+                      >
+                        Has YouTube ({lessonVideoCounts.withVideo})
+                      </SelectItem>
+                      <SelectItem
+                        value="missing_video"
+                        className="text-xs font-semibold"
+                      >
+                        Missing YouTube ({lessonVideoCounts.missingVideo})
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
-                {(lessonPhaseFilter !== "all" || lessonModuleFilter !== "all") && (
+                {(lessonPhaseFilter !== "all" ||
+                  lessonModuleFilter !== "all" ||
+                  lessonVideoFilter !== "all") && (
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] font-semibold text-muted-foreground">
                       Showing {filteredLessons.length} of {lessons.length}
@@ -1940,6 +2164,7 @@ export function CurriculumBuilder({
                       onClick={() => {
                         setLessonPhaseFilter("all");
                         setLessonModuleFilter("all");
+                        setLessonVideoFilter("all");
                       }}
                       className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground hover:border-[#ff6636]/40 hover:text-[#ff6636] transition-colors"
                     >
@@ -1983,6 +2208,7 @@ export function CurriculumBuilder({
                   <TableHead className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-4 py-3">Unit Title</TableHead>
                   <TableHead className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-4 py-3">Module Block</TableHead>
                   <TableHead className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-4 py-3">Phase</TableHead>
+                  <TableHead className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-4 py-3 whitespace-nowrap">YouTube</TableHead>
                   <TableHead className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-6 py-3 text-right" />
                 </TableRow>
               </TableHeader>
@@ -1990,7 +2216,7 @@ export function CurriculumBuilder({
               <TableBody>
                 {filteredLessons.length === 0 ? (
                   <TableRow className="hover:bg-transparent border-none">
-                    <TableCell colSpan={7} className="px-6 py-10 text-center">
+                    <TableCell colSpan={8} className="px-6 py-10 text-center">
                       <div className="flex flex-col items-center justify-center gap-2">
                         <p className="text-xs font-semibold text-muted-foreground">
                           No lessons match the active filters.
@@ -2000,6 +2226,7 @@ export function CurriculumBuilder({
                           onClick={() => {
                             setLessonPhaseFilter("all");
                             setLessonModuleFilter("all");
+                            setLessonVideoFilter("all");
                           }}
                           className="rounded-lg border border-border bg-card px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-foreground hover:border-[#ff6636]/40 hover:text-[#ff6636]"
                         >
@@ -2011,6 +2238,12 @@ export function CurriculumBuilder({
                 ) : (
                   filteredLessons.map((lesson) => {
                     const effectivePhase = getEffectiveLessonPhase(lesson);
+                    const hasRawVideo = Boolean(lesson.videoUrl?.trim());
+                    const youtubeId = extractYouTubeId(lesson.videoUrl);
+                    const durationMins =
+                      lesson.durationSeconds && lesson.durationSeconds > 0
+                        ? Math.round(lesson.durationSeconds / 60)
+                        : null;
 
                     return (
                       <TableRow
@@ -2086,6 +2319,52 @@ export function CurriculumBuilder({
                           )}
                         </TableCell>
 
+                        <TableCell className="px-4 py-4 whitespace-nowrap">
+                          {youtubeId ? (
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                openQuickVideoDialog(lesson);
+                              }}
+                              title={`YouTube ID: ${youtubeId} — click to edit`}
+                              aria-label={`Edit YouTube link for ${lesson.title}`}
+                              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider border bg-emerald-500/10 text-emerald-500 border-emerald-500/25 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                            >
+                              <Video className="size-3" />
+                              Yes{durationMins ? ` · ${durationMins}m` : ""}
+                            </button>
+                          ) : hasRawVideo ? (
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                openQuickVideoDialog(lesson);
+                              }}
+                              title="Unrecognized YouTube URL — click to fix"
+                              aria-label={`Fix YouTube link for ${lesson.title}`}
+                              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider border bg-amber-500/10 text-amber-500 border-amber-500/25 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                            >
+                              <AlertCircle className="size-3" />
+                              Invalid
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                openQuickVideoDialog(lesson);
+                              }}
+                              title="No YouTube link — click to add"
+                              aria-label={`Add YouTube link for ${lesson.title}`}
+                              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider border bg-muted text-muted-foreground border-border/40 hover:border-[#ff6636]/40 hover:text-foreground transition-colors cursor-pointer"
+                            >
+                              <VideoOff className="size-3" />
+                              No
+                            </button>
+                          )}
+                        </TableCell>
+
                       <TableCell className="px-6 py-4 text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
@@ -2104,6 +2383,16 @@ export function CurriculumBuilder({
                             <DropdownMenuItem onClick={() => openEdit(lesson)} className="text-xs font-semibold px-3.5 py-2 cursor-pointer gap-2">
                               <Edit2 className="size-3.5" />
                               Edit Unit
+                            </DropdownMenuItem>
+
+                            <DropdownMenuItem
+                              onClick={() => openQuickVideoDialog(lesson)}
+                              className="text-xs font-semibold px-3.5 py-2 cursor-pointer gap-2"
+                            >
+                              <Video className="size-3.5 text-red-500" />
+                              {hasRawVideo
+                                ? "Edit YouTube Link"
+                                : "Add YouTube Link"}
                             </DropdownMenuItem>
 
                             <DropdownMenuItem
@@ -2489,6 +2778,176 @@ export function CurriculumBuilder({
               </div>
             ) : null}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Quick YouTube Link Dialog */}
+      <Dialog
+        open={isVideoDialogOpen}
+        onOpenChange={(open) => {
+          setIsVideoDialogOpen(open);
+          if (!open) {
+            setVideoDialogLesson(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md rounded-2xl border-border bg-card text-foreground">
+          <DialogHeader>
+            <DialogTitle className="text-base font-extrabold text-foreground flex items-center gap-2">
+              <Video className="size-4 text-red-500" />
+              {videoDialogLesson?.hasExisting
+                ? "Edit YouTube Link"
+                : "Add YouTube Link"}
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground truncate">
+              {videoDialogLesson?.title}
+            </DialogDescription>
+          </DialogHeader>
+
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleSaveQuickVideo();
+            }}
+            className="space-y-4 py-1"
+          >
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="quick-video-url"
+                className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+              >
+                YouTube URL or Video ID
+              </Label>
+              <Input
+                ref={videoInputRef}
+                id="quick-video-url"
+                placeholder="https://www.youtube.com/watch?v=... or 11-char ID"
+                value={videoForm.videoUrl}
+                onChange={(e) =>
+                  setVideoForm((prev) => ({
+                    ...prev,
+                    videoUrl: e.target.value,
+                  }))
+                }
+                aria-invalid={isQuickVideoInvalid}
+                className={cn(
+                  "h-10 rounded-xl border-border bg-background text-xs font-semibold focus-visible:ring-0 focus-visible:border-border/80",
+                  isQuickVideoInvalid &&
+                    "border-destructive focus-visible:border-destructive",
+                )}
+              />
+              {quickVideoId ? (
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-emerald-500">
+                    <span className="inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="size-3.5 shrink-0" />
+                      Valid YouTube ID: <code className="font-mono">{quickVideoId}</code>
+                    </span>
+                    <a
+                      href={`https://www.youtube.com/watch?v=${quickVideoId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      Open
+                      <ExternalLink className="size-3" />
+                    </a>
+                  </div>
+                  {quickVideoEmbedUrl && (
+                    <div className="aspect-video w-full overflow-hidden rounded-xl border border-border/60 bg-black">
+                      <iframe
+                        src={quickVideoEmbedUrl}
+                        title={
+                          videoDialogLesson?.title
+                            ? `Preview: ${videoDialogLesson.title}`
+                            : "YouTube preview"
+                        }
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="h-full w-full"
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : isQuickVideoInvalid ? (
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-destructive">
+                  <AlertCircle className="size-3.5 shrink-0" />
+                  Unrecognized YouTube URL or 11-character video ID.
+                </p>
+              ) : (
+                <p className="text-[11px] text-muted-foreground">
+                  Supports youtube.com/watch, youtu.be, shorts, embed URLs, or a
+                  raw 11-character ID.
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="quick-video-duration"
+                className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+              >
+                Duration (Minutes, Optional)
+              </Label>
+              <Input
+                id="quick-video-duration"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="e.g. 15"
+                value={videoForm.durationMinutes}
+                onChange={(e) =>
+                  setVideoForm((prev) => ({
+                    ...prev,
+                    durationMinutes: e.target.value,
+                  }))
+                }
+                className="h-10 rounded-xl border-border bg-background text-xs font-semibold focus-visible:ring-0 focus-visible:border-border/80"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <div>
+                {videoDialogLesson?.hasExisting && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void handleRemoveQuickVideo()}
+                    disabled={isVideoSaving}
+                    className="rounded-xl h-10 text-xs font-bold border-red-500/30 text-red-500 hover:bg-red-500/10 hover:text-red-500"
+                  >
+                    <Trash2 className="size-3.5 mr-1.5" />
+                    Remove Link
+                  </Button>
+                )}
+              </div>
+              <div className="flex items-center gap-2 ml-auto">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsVideoDialogOpen(false)}
+                  disabled={isVideoSaving}
+                  className="rounded-xl h-10 text-xs font-bold"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isVideoSaving || isQuickVideoInvalid}
+                  className="rounded-xl h-10 text-xs font-bold bg-[#ff6636] hover:bg-[#e95a2b] text-white"
+                >
+                  {isVideoSaving ? (
+                    <>
+                      <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    "Save Link"
+                  )}
+                </Button>
+              </div>
+            </div>
+          </form>
         </DialogContent>
       </Dialog>
 
