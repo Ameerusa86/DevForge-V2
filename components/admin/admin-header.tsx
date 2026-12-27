@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -33,6 +33,8 @@ import { AdminMobileSidebar } from "@/components/admin/admin-sidebar";
 import { authClient } from "@/lib/auth-client";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+
+const emptySubscribe = () => () => {};
 
 interface AdminHeaderProps {
   title?: string;
@@ -97,15 +99,20 @@ export function AdminHeader({ title }: AdminHeaderProps) {
     return matched?.[1] ?? "Admin";
   }, [pathname, title]);
 
-  const formattedDate = useMemo(
-    () =>
-      new Intl.DateTimeFormat("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      }).format(new Date()),
-    [],
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
   );
+
+  const formattedDate = useMemo(() => {
+    if (!isMounted) return "";
+    return new Intl.DateTimeFormat("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    }).format(new Date());
+  }, [isMounted]);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();

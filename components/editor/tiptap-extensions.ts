@@ -175,31 +175,51 @@ export const CodeBlockWithFilename = Node.create({
   },
 
   renderHTML({ HTMLAttributes }) {
-    return [
-      "div",
-      mergeAttributes(HTMLAttributes, {
-        "data-code-block-filename": "",
-        class: "my-6",
-      }),
-      HTMLAttributes.filename && [
-        "div",
+    const filename =
+      typeof HTMLAttributes["data-filename"] === "string" &&
+      HTMLAttributes["data-filename"].trim().length > 0
+        ? HTMLAttributes["data-filename"]
+        : null;
+    const language =
+      typeof HTMLAttributes["data-language"] === "string" &&
+      HTMLAttributes["data-language"].trim().length > 0
+        ? HTMLAttributes["data-language"]
+        : null;
+
+    const wrapperAttrs = mergeAttributes(HTMLAttributes, {
+      "data-code-block-filename": "",
+      class: "my-6",
+    });
+
+    const preSpec = [
+      "pre",
+      mergeAttributes(
         {
-          class:
-            "bg-muted/80 backdrop-blur-sm px-5 py-2.5 text-sm font-mono text-muted-foreground border border-b-0 rounded-t-xl shadow-sm",
+          class: `${filename ? "rounded-t-none" : "rounded-xl"} border border-border/40 shadow-sm`,
         },
-        HTMLAttributes.filename,
-      ],
-      [
-        "pre",
-        mergeAttributes(
-          {
-            class: `${HTMLAttributes.filename ? "rounded-t-none" : "rounded-xl"} border border-border/40 shadow-sm`,
-          },
-          { "data-language": HTMLAttributes.language },
-        ),
-        ["code", 0],
-      ],
+        language ? { "data-language": language } : {},
+      ),
+      ["code", 0],
     ];
+
+    if (filename) {
+      return [
+        "div",
+        wrapperAttrs,
+        [
+          "div",
+          {
+            class:
+              "bg-muted/80 backdrop-blur-sm px-5 py-2.5 text-sm font-mono text-muted-foreground border border-b-0 rounded-t-xl shadow-sm",
+            contenteditable: "false",
+          },
+          filename,
+        ],
+        preSpec,
+      ];
+    }
+
+    return ["div", wrapperAttrs, preSpec];
   },
 });
 
@@ -253,6 +273,8 @@ export const Callout = Node.create({
 export const tiptapExtensions = [
   StarterKit.configure({
     codeBlock: false,
+    link: false,
+    underline: false,
     heading: {
       levels: [1, 2, 3, 4, 5, 6],
       HTMLAttributes: {
