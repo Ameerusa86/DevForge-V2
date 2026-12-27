@@ -97,7 +97,7 @@ export function ProjectMetadataFields({
           <Input
             id="demoUrl"
             type="url"
-            placeholder="https://demo.devforge.dev/saas-starter"
+            placeholder="https://demo.courseforge.dev/saas-starter"
             value={value.demoUrl}
             onChange={(e) => onChange({ ...value, demoUrl: e.target.value })}
             className="h-10 rounded-xl border-border text-xs font-semibold"

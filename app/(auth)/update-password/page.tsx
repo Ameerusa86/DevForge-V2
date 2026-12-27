@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DevForgeSpinner } from "@/components/ui/loading-state";
+import { CourseForgeSpinner } from "@/components/ui/loading-state";
 
 export default function UpdatePasswordPage() {
   const router = useRouter();
@@ -83,7 +83,7 @@ export default function UpdatePasswordPage() {
         <MarketingPublicHeader activePath="/login" compact showSearch={false} />
         <main className="flex-1 flex items-center justify-center p-4">
           <div className="text-center space-y-4">
-            <DevForgeSpinner size="md" className="mx-auto" />
+            <CourseForgeSpinner size="md" className="mx-auto" />
             <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
               Verifying account…
             </p>

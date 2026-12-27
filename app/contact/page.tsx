@@ -51,7 +51,7 @@ interface Faq {
 const fallbackFaqs: Faq[] = [
   {
     id: "getting-started",
-    question: "How do I start learning on DevForge?",
+    question: "How do I start learning on CourseForge?",
     answer:
       "Create an account, browse the course catalog, and enroll in a path that matches your level. Your dashboard will keep track of progress from there.",
   },
@@ -125,7 +125,7 @@ export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [settings, setSettings] = useState<ContactSettings>({
-    email: "support@devforge.com",
+    email: "support@courseforge.com",
     phone: "+1 (234) 567-890",
     addressLine1: "123 Learning Street",
     addressLine2: "Tech City, TC 12345",

@@ -13,16 +13,27 @@ export function LessonNotesTab({
   lessonId: string;
   lessonTitle: string;
 }) {
-  const storageKey = `devforge:notes:${lessonId}`;
+  const storageKey = `courseforge:notes:${lessonId}`;
+  const legacyStorageKey = `devforge:notes:${lessonId}`;
   const [notes, setNotes] = useState("");
   const [isPreview, setIsPreview] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
 
-  // Sync state when lessonId changes
+  // Sync state when lessonId changes (with one-time migration from legacy key)
   useEffect(() => {
     let initialSaved = "";
     try {
-      initialSaved = localStorage.getItem(storageKey) || "";
+      const current = localStorage.getItem(storageKey);
+      if (current !== null) {
+        initialSaved = current;
+      } else {
+        const legacy = localStorage.getItem(legacyStorageKey);
+        if (legacy !== null) {
+          initialSaved = legacy;
+          localStorage.setItem(storageKey, legacy);
+          localStorage.removeItem(legacyStorageKey);
+        }
+      }
     } catch {
       // storage unavailable
     }
@@ -36,7 +47,7 @@ export function LessonNotesTab({
       }
     }, 0);
     return () => clearTimeout(timer);
-  }, [storageKey]);
+  }, [storageKey, legacyStorageKey]);
 
   // Save to local storage
   const handleNoteChange = (text: string) => {
@@ -55,7 +66,7 @@ export function LessonNotesTab({
       return;
     }
     const blob = new Blob(
-      [`# Notes for: ${lessonTitle}\n\n${notes}\n\n_Exported from DevForge on ${new Date().toLocaleDateString()}_`],
+      [`# Notes for: ${lessonTitle}\n\n${notes}\n\n_Exported from CourseForge on ${new Date().toLocaleDateString()}_`],
       { type: "text/markdown;charset=utf-8;" }
     );
     const url = URL.createObjectURL(blob);

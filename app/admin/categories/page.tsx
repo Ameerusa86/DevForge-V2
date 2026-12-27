@@ -359,7 +359,7 @@ export default function AdminCategoriesPage() {
       <AdminPageHeader
         eyebrow="Catalog Taxonomy"
         title="Course Categories"
-        description="Manage the dynamic taxonomy, badges, and learning tracks across the DevForge course catalog."
+        description="Manage the dynamic taxonomy, badges, and learning tracks across the CourseForge course catalog."
         actions={
           <div className="flex items-center gap-2">
             <Button

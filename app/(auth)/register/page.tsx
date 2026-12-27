@@ -212,7 +212,7 @@ const RegisterPage = () => {
       mode="register"
       eyebrow="Create account"
       title="Create your account"
-      subtitle="Start with a clean path into your next course, save progress across devices, and join the DevForge learning community."
+      subtitle="Start with a clean path into your next course, save progress across devices, and join the CourseForge learning community."
       switchHref="/login"
       switchPrefix="Already a member?"
       switchLabel="Sign in"

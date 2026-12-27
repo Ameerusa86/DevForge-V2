@@ -121,7 +121,7 @@ export default function CertificateDetailPage() {
 
       const imgData = canvas.toDataURL("image/png");
       pdf.addImage(imgData, "PNG", 0, 0, 297, 210);
-      const safeFilename = (certificate?.courseTitle || "devforge")
+      const safeFilename = (certificate?.courseTitle || "courseforge")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "");
@@ -139,8 +139,8 @@ export default function CertificateDetailPage() {
   const handleShare = async () => {
     if (!certificate) return;
     const shareUrl = window.location.href;
-    const shareTitle = `${certificate.courseTitle} — DevForge Certificate`;
-    const shareText = `I earned a DevForge Certificate of Completion for "${certificate.courseTitle}" (${certificate.certificateId})!`;
+    const shareTitle = `${certificate.courseTitle} — CourseForge Certificate`;
+    const shareText = `I earned a CourseForge Certificate of Completion for "${certificate.courseTitle}" (${certificate.certificateId})!`;
 
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
@@ -367,7 +367,7 @@ export default function CertificateDetailPage() {
                   }}
                 >
                   <Award className="size-4" style={{ color: accentHex }} />
-                  {isProject ? "DevForge Project Studio" : "DevForge Academy"}
+                  {isProject ? "CourseForge Project Studio" : "CourseForge Academy"}
                 </div>
                 <p
                   className="text-xs font-bold uppercase tracking-[0.28em]"
@@ -522,7 +522,7 @@ export default function CertificateDetailPage() {
               <span className="font-bold text-foreground">
                 {certificate.courseTitle}
               </span>{" "}
-              and is permanently recorded on your DevForge learning profile.
+              and is permanently recorded on your CourseForge learning profile.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">

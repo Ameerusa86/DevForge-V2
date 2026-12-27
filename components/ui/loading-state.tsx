@@ -12,7 +12,7 @@ interface LoadingStateProps {
 
 // ─── Custom Professional Unique Spinner ─────────────────────────────────────
 // Uses a combination of pulsing keyframes and circular dash arrays to create a premium Forge loader
-export function DevForgeSpinner({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
+export function CourseForgeSpinner({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
   const sizeClasses = {
     sm: "size-8",
     md: "size-14",
@@ -77,7 +77,7 @@ export function DevForgeSpinner({ size = "md", className }: { size?: "sm" | "md"
 export function LoadingState({ message = "Loading content…", className }: LoadingStateProps) {
   return (
     <div className={cn("flex flex-col items-center justify-center py-16 text-center space-y-4", className)}>
-      <DevForgeSpinner size="md" />
+      <CourseForgeSpinner size="md" />
       {message && (
         <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground/80 animate-pulse">
           {message}
@@ -166,7 +166,7 @@ export function FullPageLoading({ message = "Loading platform…" }: { message?:
   return (
     <div className="min-h-screen flex items-center justify-center bg-background text-foreground transition-colors duration-300">
       <div className="text-center space-y-5 p-6 max-w-sm">
-        <DevForgeSpinner size="lg" className="mx-auto" />
+        <CourseForgeSpinner size="lg" className="mx-auto" />
         {message && (
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff6636] animate-pulse">
             {message}

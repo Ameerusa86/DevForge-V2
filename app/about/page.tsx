@@ -87,7 +87,7 @@ export default function AboutPage() {
                 </span>
               </h1>
               <p className="max-w-2xl text-base font-semibold leading-relaxed text-muted-foreground">
-                DevForge exists to make skill-building feel focused, practical,
+                CourseForge exists to make skill-building feel focused, practical,
                 and worth sticking with. We design for people who want clarity,
                 forward motion, and less friction between intention and action.
               </p>
@@ -132,7 +132,7 @@ export default function AboutPage() {
               </p>
               <p className="text-sm sm:text-base leading-relaxed text-muted-foreground font-medium">
                 Whether someone is changing careers, sharpening a specialty, or
-                trying to finish what they start, DevForge is designed to turn
+                trying to finish what they start, CourseForge is designed to turn
                 good intentions into consistent movement.
               </p>
             </div>

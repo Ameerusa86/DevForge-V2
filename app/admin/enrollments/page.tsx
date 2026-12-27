@@ -264,7 +264,7 @@ export default function EnrollmentsPage() {
           {
             id: "en-1",
             studentName: "Alice Vance",
-            email: "alice@devforge.com",
+            email: "alice@courseforge.com",
             courseName: "Interactive Blueprint: React & Next.js",
             progress: 85,
             createdAt: "2026-01-02T10:00:00.000Z",
@@ -272,7 +272,7 @@ export default function EnrollmentsPage() {
           {
             id: "en-2",
             studentName: "Bob Carter",
-            email: "bob@devforge.com",
+            email: "bob@courseforge.com",
             courseName: "Advanced C# & ASP.NET Core Masterclass",
             progress: 100,
             createdAt: "2026-01-03T11:30:00.000Z",
@@ -280,7 +280,7 @@ export default function EnrollmentsPage() {
           {
             id: "en-3",
             studentName: "Charlie Davis",
-            email: "charlie@devforge.com",
+            email: "charlie@courseforge.com",
             courseName: "Python & Machine Learning Foundations",
             progress: 42,
             createdAt: "2026-01-04T09:15:00.000Z",
@@ -288,7 +288,7 @@ export default function EnrollmentsPage() {
           {
             id: "en-4",
             studentName: "Diana Prince",
-            email: "diana@devforge.com",
+            email: "diana@courseforge.com",
             courseName: "Interactive Blueprint: React & Next.js",
             progress: 10,
             createdAt: "2026-01-05T14:45:00.000Z",

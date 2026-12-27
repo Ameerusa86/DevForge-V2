@@ -121,8 +121,8 @@ function MarketingBrand({
   return (
     <Link href="/" className="inline-flex shrink-0 items-center gap-2.5 group">
       <Image
-        src="/images/devforge.png"
-        alt="DevForge logo"
+        src="/images/courseforge.png"
+        alt="CourseForge logo"
         width={96}
         height={96}
         priority
@@ -134,7 +134,7 @@ function MarketingBrand({
           textClassName,
         )}
       >
-        DevForge
+        CourseForge
       </span>
     </Link>
   );
@@ -310,7 +310,7 @@ export function MarketingPublicHeader({
               className="w-[min(22rem,100vw)] border-l border-border/60 bg-background/95 backdrop-blur-md"
             >
               <SheetHeader className="pr-10 text-left">
-                <SheetTitle className="text-lg font-bold">DevForge</SheetTitle>
+                <SheetTitle className="text-lg font-bold">CourseForge</SheetTitle>
                 <SheetDescription className="text-xs text-muted-foreground">
                   Quick access to courses, projects, and your account.
                 </SheetDescription>
@@ -612,7 +612,7 @@ export function MarketingPublicFooter() {
 
         {/* ── Bottom copyright bar ──────────────────────────────────── */}
         <div className="mt-12 flex flex-col gap-3 border-t border-border/60 pt-6 text-xs font-semibold text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} DevForge. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} CourseForge. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/contact" className="hover:text-[#ff6636] transition-colors">Help Center</Link>
             <Link href="/about"   className="hover:text-[#ff6636] transition-colors">About</Link>
@@ -629,7 +629,7 @@ export function MarketingMiniFooter() {
   return (
     <footer className="border-t border-border bg-background">
       <div className="mx-auto flex max-w-[1320px] flex-col gap-3 px-4 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-        <p>© {new Date().getFullYear()} DevForge. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} CourseForge. All rights reserved.</p>
         <div className="flex flex-wrap items-center gap-4">
           <Link href="/contact" className="hover:text-[#ff6636]">
             Help Center

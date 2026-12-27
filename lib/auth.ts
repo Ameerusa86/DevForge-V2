@@ -24,8 +24,8 @@ const resolveAuthBaseUrl = () => {
       if (vercelProductionUrl) {
         return normalizeUrl(`https://${vercelProductionUrl}`);
       }
-      // Fallback to the known production domain for DevForge
-      return "https://devforgev2.vercel.app";
+      // Fallback to the known production domain for CourseForge
+      return "https://courseforge.vercel.app";
     }
 
     if (explicitServerUrl && !isServerLocal) {

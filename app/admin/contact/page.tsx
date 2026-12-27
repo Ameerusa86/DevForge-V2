@@ -500,7 +500,7 @@ export default function AdminContactPage() {
                     type="email"
                     value={settings.email}
                     onChange={(e) => handleSettingsChange("email", e.target.value)}
-                    placeholder="support@devforge.com"
+                    placeholder="support@courseforge.com"
                     className="h-10 rounded-xl border-border text-xs font-semibold placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:border-border/80 bg-background"
                   />
                 </CardContent>

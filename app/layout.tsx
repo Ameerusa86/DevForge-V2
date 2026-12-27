@@ -22,7 +22,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DevForge - Your Gateway to Knowledge and Learning",
+  title: "CourseForge - Your Gateway to Knowledge and Learning",
   description: "Your Gateway to Knowledge and Learning",
 };
 

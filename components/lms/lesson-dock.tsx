@@ -142,7 +142,7 @@ export function LessonDock({
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Complete every lesson and quiz in the syllabus to unlock your
-                verified DevForge certificate automatically.
+                verified CourseForge certificate automatically.
               </p>
             </div>
 

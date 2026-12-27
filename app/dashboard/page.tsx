@@ -337,7 +337,7 @@ export default function DashboardPage() {
               <p className="max-w-xl text-sm sm:text-base font-semibold leading-relaxed text-muted-foreground">
                 {nextFocus
                   ? `Pick up right where you left off in "${nextFocus.course.title}", review recent completions, or explore new courses.`
-                  : "Track your enrollments, monitor lesson progress, and earn verified DevForge certificates as you build real skills."}
+                  : "Track your enrollments, monitor lesson progress, and earn verified CourseForge certificates as you build real skills."}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -612,7 +612,7 @@ export default function DashboardPage() {
                   No enrolled courses yet
                 </h3>
                 <p className="mt-2 max-w-md text-sm font-semibold text-muted-foreground leading-relaxed">
-                  Explore the DevForge course catalog to pick your first
+                  Explore the CourseForge course catalog to pick your first
                   learning path. Your active progress and recent lessons will
                   appear here.
                 </p>

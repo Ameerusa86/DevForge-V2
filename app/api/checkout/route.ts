@@ -170,7 +170,7 @@ export async function POST(request: NextRequest) {
                   unit_amount: amountCents,
                   product_data: {
                     name: course.title,
-                    description: `Lifetime access to this DevForge ${itemLabel}`,
+                    description: `Lifetime access to this CourseForge ${itemLabel}`,
                     metadata: {
                       courseId: course.id,
                       contentType: course.contentType,
@@ -295,7 +295,7 @@ export async function POST(request: NextRequest) {
                 currency,
                 unit_amount: amountCents,
                 product_data: {
-                  name: `DevForge ${plan.name}`,
+                  name: `CourseForge ${plan.name}`,
                   description: plan.description || undefined,
                   metadata: {
                     pricingPlanId: plan.id,

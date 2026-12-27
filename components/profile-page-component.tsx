@@ -1272,7 +1272,7 @@ export function ProfilePageComponent() {
                 </div>
 
                 <p className="text-xs font-medium text-muted-foreground leading-relaxed">
-                  Choose how DevForge looks across all pages, lesson readers,
+                  Choose how CourseForge looks across all pages, lesson readers,
                   and workspace cards.
                 </p>
 

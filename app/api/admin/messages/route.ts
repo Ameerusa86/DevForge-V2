@@ -120,7 +120,7 @@ export async function POST(request: NextRequest) {
         ? subject.trim()
         : courseTitle
           ? `Regarding ${courseTitle}`
-          : "Message from DevForge";
+          : "Message from CourseForge";
 
     const [recipient, adminUser] = await Promise.all([
       prisma.user.findUnique({

@@ -38,8 +38,9 @@ import {
 } from "@/components/ui/sheet";
 import { useState, useSyncExternalStore } from "react";
 
-const SIDEBAR_STORAGE_KEY = "devforge:admin-sidebar-collapsed";
-const SIDEBAR_CHANGE_EVENT = "devforge:admin-sidebar-change";
+const SIDEBAR_STORAGE_KEY = "courseforge:admin-sidebar-collapsed";
+const LEGACY_SIDEBAR_STORAGE_KEY = "devforge:admin-sidebar-collapsed";
+const SIDEBAR_CHANGE_EVENT = "courseforge:admin-sidebar-change";
 
 function subscribeSidebarCollapsed(callback: () => void) {
   window.addEventListener("storage", callback);
@@ -51,7 +52,9 @@ function subscribeSidebarCollapsed(callback: () => void) {
 }
 
 function getSidebarCollapsedSnapshot() {
-  return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
+  const current = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
+  if (current !== null) return current === "true";
+  return window.localStorage.getItem(LEGACY_SIDEBAR_STORAGE_KEY) === "true";
 }
 
 const sidebarGroups = [
@@ -189,8 +192,8 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
             <Link href="/admin" className="flex items-center gap-3 group min-w-0">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-muted transition-transform group-hover:scale-105">
                 <Image
-                  src="/images/devforge.png"
-                  alt="DevForge Logo"
+                  src="/images/courseforge.png"
+                  alt="CourseForge Logo"
                   width={32}
                   height={32}
                   className="size-8 object-contain"
@@ -198,7 +201,7 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
                 />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-black text-foreground uppercase tracking-wider truncate">DevForge</p>
+                <p className="text-xs font-black text-foreground uppercase tracking-wider truncate">CourseForge</p>
                 <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#ff6636] mt-0.5">
                   Admin Studio
                 </p>
@@ -360,13 +363,13 @@ export function AdminMobileSidebar() {
         <SheetHeader className="border-b border-border/50 p-4 text-left">
           <SheetTitle className="flex items-center gap-2.5 text-sm font-black uppercase tracking-wider">
             <Image
-              src="/images/devforge.png"
-              alt="DevForge Logo"
+              src="/images/courseforge.png"
+              alt="CourseForge Logo"
               width={28}
               height={28}
               className="size-7 object-contain"
             />
-            <span>DevForge Admin</span>
+            <span>CourseForge Admin</span>
           </SheetTitle>
         </SheetHeader>
 

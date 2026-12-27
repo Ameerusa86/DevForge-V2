@@ -122,7 +122,7 @@ export default function UsersPage() {
           {
             id: "u-1",
             name: "Sarah Johnson",
-            email: "sarah.j@devforge.com",
+            email: "sarah.j@courseforge.com",
             avatar: "",
             image: null,
             createdAt: new Date("2026-01-02T10:00:00.000Z"),
@@ -137,7 +137,7 @@ export default function UsersPage() {
           {
             id: "u-2",
             name: "Michael Chen",
-            email: "m.chen@devforge.com",
+            email: "m.chen@courseforge.com",
             avatar: "",
             image: null,
             createdAt: new Date("2026-01-03T11:30:00.000Z"),
@@ -152,7 +152,7 @@ export default function UsersPage() {
           {
             id: "u-3",
             name: "Emma Wilson",
-            email: "emma.w@devforge.com",
+            email: "emma.w@courseforge.com",
             avatar: "",
             image: null,
             createdAt: new Date("2026-01-04T09:15:00.000Z"),
@@ -167,7 +167,7 @@ export default function UsersPage() {
           {
             id: "u-4",
             name: "James Miller",
-            email: "james.m@devforge.com",
+            email: "james.m@courseforge.com",
             avatar: "",
             image: null,
             createdAt: new Date("2026-01-05T14:45:00.000Z"),

@@ -328,7 +328,7 @@ export default function CertificatesPage() {
                 </span>
               </h1>
               <p className="text-sm sm:text-base font-semibold leading-relaxed text-muted-foreground">
-                Complete 100% of any DevForge course to unlock an official
+                Complete 100% of any CourseForge course to unlock an official
                 certificate issued in your name, ready to download as PDF or
                 share.
               </p>
@@ -568,7 +568,7 @@ export default function CertificatesPage() {
                   {data?.earned.length
                     ? "Try clearing your search or category filter to view your credentials."
                     : data?.inProgress.length
-                      ? "Finish all lessons in any of your active courses below to unlock your first verified DevForge certificate."
+                      ? "Finish all lessons in any of your active courses below to unlock your first verified CourseForge certificate."
                       : "Enroll in a course from our catalog and complete every lesson to earn your first certificate."}
                 </p>
               </div>

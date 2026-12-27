@@ -46,9 +46,9 @@ interface PlatformSettings {
 // Default settings
 const defaultSettings: PlatformSettings = {
   general: {
-    platformName: "DevForge",
+    platformName: "CourseForge",
     platformDescription: "Empowering learners worldwide with quality education",
-    supportEmail: "support@devforge.com",
+    supportEmail: "support@courseforge.com",
     timezone: "utc",
   },
   features: {

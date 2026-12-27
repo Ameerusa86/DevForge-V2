@@ -94,7 +94,7 @@ export function CourseCard({
 
       <div className="flex flex-1 flex-col p-5">
         <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#ff6636]">
-          {instructor ? `By ${instructor}` : "DevForge Course"}
+          {instructor ? `By ${instructor}` : "CourseForge Course"}
         </p>
 
         <Link href={href} className="mt-2.5 block flex-grow">

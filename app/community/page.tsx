@@ -231,7 +231,7 @@ export default function CommunityPage() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="max-w-2xl space-y-4">
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#ff6636]/30 bg-[#ff6636]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#ff6636]">
-                  <Users className="size-3.5" /> DevForge Community
+                  <Users className="size-3.5" /> CourseForge Community
                 </span>
                 <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl">
                   Build with peers,<br />

@@ -190,7 +190,7 @@ export default function StatusPage() {
 
                 <p className="text-sm sm:text-base font-semibold leading-relaxed text-muted-foreground">
                   {systemStatus?.message ||
-                    "Live service availability, incident updates, and scheduled maintenance across DevForge."}
+                    "Live service availability, incident updates, and scheduled maintenance across CourseForge."}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">

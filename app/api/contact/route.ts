@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
       process.env.ADMIN_EMAIL ||
       adminUser?.email ||
       contactSettings?.email ||
-      "support@devforge.com";
+      "support@courseforge.com";
 
     // 2. Send email via Resend
     let emailResult = { success: false };

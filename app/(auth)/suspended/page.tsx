@@ -47,7 +47,7 @@ export default function SuspendedAccountPage() {
 
             <div className="space-y-2.5">
               <a
-                href="mailto:support@devforge.com?subject=Account%20Suspension%20Appeal"
+                href="mailto:support@courseforge.com?subject=Account%20Suspension%20Appeal"
                 className="flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 hover:border-[#ff6636]/40 transition-colors"
               >
                 <div className="flex size-9 items-center justify-center rounded-xl bg-[#ff6636]/10 text-[#ff6636]">
@@ -58,7 +58,7 @@ export default function SuspendedAccountPage() {
                     Email Support
                   </p>
                   <p className="text-xs font-medium text-muted-foreground">
-                    support@devforge.com
+                    support@courseforge.com
                   </p>
                 </div>
               </a>
@@ -98,7 +98,7 @@ export default function SuspendedAccountPage() {
           <p className="text-center text-xs font-medium text-muted-foreground pt-2 border-t border-border/60">
             Learn more about{" "}
             <Link href="/about" className="text-[#ff6636] font-bold hover:underline">
-              DevForge
+              CourseForge
             </Link>{" "}
             or visit{" "}
             <Link href="/contact" className="text-[#ff6636] font-bold hover:underline">

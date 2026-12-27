@@ -92,7 +92,7 @@ export default function NotFound() {
               </div>
             </div>
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/60">
-              DevForge Navigation
+              CourseForge Navigation
             </p>
           </div>
         </section>

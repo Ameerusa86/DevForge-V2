@@ -331,7 +331,7 @@ enum NotificationType {
 
 model ContactSettings {
   id                 String   @id @default(uuid())
-  email              String   @default("support@devforge.com")
+  email              String   @default("support@courseforge.com")
   phone              String   @default("+1 (234) 567-890")
   addressLine1       String   @default("123 Learning Street")
   addressLine2       String   @default("Tech City, TC 12345")

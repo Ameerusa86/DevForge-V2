@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 
 const resendApiKey = process.env.RESEND_API_KEY;
-const fromEmail = process.env.RESEND_FROM_EMAIL || "DevForge <onboarding@resend.dev>";
+const fromEmail = process.env.RESEND_FROM_EMAIL || "CourseForge <onboarding@resend.dev>";
 const devEmailOverride = process.env.DEV_EMAIL_OVERRIDE || process.env.ADMIN_EMAIL;
 const appUrl = (process.env.BETTER_AUTH_URL || "http://localhost:3000").replace(/\/+$/, "");
 
@@ -111,7 +111,7 @@ function renderEmailShell({
                           <span style="color: #ffffff; font-size: 16px; font-weight: 900; line-height: 34px; display: inline-block;">&#9889;</span>
                         </td>
                         <td style="padding-left: 12px;">
-                          <span style="font-size: 19px; font-weight: 900; letter-spacing: 1px; color: #ffffff; text-transform: uppercase;">DevForge</span>
+                          <span style="font-size: 19px; font-weight: 900; letter-spacing: 1px; color: #ffffff; text-transform: uppercase;">CourseForge</span>
                           <span style="display: block; font-size: 10px; font-weight: 700; color: #64748b; letter-spacing: 1.5px; text-transform: uppercase;">Academy</span>
                         </td>
                       </tr>
@@ -177,8 +177,8 @@ function renderEmailShell({
                 </tr>
                 <tr>
                   <td align="center" style="font-size: 12px; color: #64748b; line-height: 1.6;">
-                    &copy; ${currentYear} DevForge. Built for developers mastering production architecture.<br />
-                    You are receiving this notification from your DevForge workspace.
+                    &copy; ${currentYear} CourseForge. Built for developers mastering production architecture.<br />
+                    You are receiving this notification from your CourseForge workspace.
                   </td>
                 </tr>
               </table>
@@ -207,8 +207,8 @@ export async function sendWelcomeEmail(recipient: EmailRecipient) {
   }
 
   const subject = isOverridden && to !== recipient.email
-    ? `Welcome to DevForge, ${name}! [For: ${recipient.email}]`
-    : `Welcome to DevForge, ${name}!`;
+    ? `Welcome to CourseForge, ${name}! [For: ${recipient.email}]`
+    : `Welcome to CourseForge, ${name}!`;
 
   const contentHtml = `
     <!-- Value Pillars -->
@@ -283,10 +283,10 @@ export async function sendWelcomeEmail(recipient: EmailRecipient) {
   `;
 
   const html = renderEmailShell({
-    preheader: "Your DevForge developer workspace is ready. Start learning today.",
+    preheader: "Your CourseForge developer workspace is ready. Start learning today.",
     badgeText: "Welcome aboard",
     badgeColor: "#ff6636",
-    title: `Welcome to DevForge, ${name}!`,
+    title: `Welcome to CourseForge, ${name}!`,
     subtitle: "You're now part of a dedicated developer platform built to take your engineering skills from foundational to production-ready.",
     contentHtml,
     devBannerHtml: getDevBanner(recipient.email, isOverridden && to !== recipient.email),
@@ -460,8 +460,8 @@ export async function sendWeeklyDigestEmail(
   }
 
   const subject = isOverridden && to !== recipient.email
-    ? `Your Weekly DevForge Progress (${digest.streakDays}-Day Streak) [For: ${recipient.email}]`
-    : `Your Weekly DevForge Progress (${digest.streakDays}-Day Streak)`;
+    ? `Your Weekly CourseForge Progress (${digest.streakDays}-Day Streak) [For: ${recipient.email}]`
+    : `Your Weekly CourseForge Progress (${digest.streakDays}-Day Streak)`;
 
   // Render course progress bars using email-bulletproof HTML tables
   const courseRowsHtml = digest.activeCourses.length > 0
@@ -541,7 +541,7 @@ export async function sendWeeklyDigestEmail(
   `;
 
   const html = renderEmailShell({
-    preheader: `DevForge Recap: You're on a ${digest.streakDays}-day learning streak with ${digest.completedLessons} lessons finished.`,
+    preheader: `CourseForge Recap: You're on a ${digest.streakDays}-day learning streak with ${digest.completedLessons} lessons finished.`,
     badgeText: "Weekly Momentum Report",
     badgeColor: "#ff6636",
     title: `Great momentum this week, ${name}!`,
@@ -681,7 +681,7 @@ export async function sendContactFormEmail(
     badgeText: "Support Request",
     badgeColor: "#38bdf8",
     title: "New Customer Inquiry Received",
-    subtitle: `A new message was submitted via the DevForge contact desk from ${submission.name}.`,
+    subtitle: `A new message was submitted via the CourseForge contact desk from ${submission.name}.`,
     contentHtml,
   });
 
@@ -690,7 +690,7 @@ export async function sendContactFormEmail(
       from: fromEmail,
       to,
       replyTo: submission.email,
-      subject: `[DevForge Support] ${submission.subject}`,
+      subject: `[CourseForge Support] ${submission.subject}`,
       html,
     });
 
@@ -729,7 +729,7 @@ export async function sendLearnerMessageEmail(
 ) {
   const name = recipient.name || "Learner";
   const { to, isOverridden } = resolveRecipient(recipient.email);
-  const safeSubject = payload.subject.trim() || "Message from DevForge";
+  const safeSubject = payload.subject.trim() || "Message from CourseForge";
   const escapedMessage = escapeHtml(payload.message.trim());
   const escapedCourseTitle = payload.courseTitle
     ? escapeHtml(payload.courseTitle.trim())
@@ -792,7 +792,7 @@ export async function sendLearnerMessageEmail(
     badgeText: "Instructor Message",
     badgeColor: "#ff6636",
     title: `Hi ${escapeHtml(name)},`,
-    subtitle: "You have a new message from the DevForge team.",
+    subtitle: "You have a new message from the CourseForge team.",
     contentHtml,
     devBannerHtml: getDevBanner(
       recipient.email,

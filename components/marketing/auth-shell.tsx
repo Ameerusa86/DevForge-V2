@@ -42,25 +42,24 @@ export function MarketingAuthShell({
       <main className="min-h-[calc(100vh-64px)]">
         <div className="grid min-h-[calc(100vh-64px)] w-full lg:grid-cols-[1fr_1.1fr]">
           {/* Left Hero Panel */}
-          <section className="relative hidden overflow-hidden bg-[#103436] lg:block">
-            <div className="absolute inset-0 flex items-center justify-center p-12">
+          <section className="relative hidden overflow-hidden bg-[#0a0d14] lg:block">
+            <div className="absolute inset-0">
               <Image
-                src="/images/auth_hero.png"
+                src="/images/courseforge-auth.png"
                 alt={sideTitle}
                 fill
                 priority
-                unoptimized
                 sizes="(max-width: 1024px) 50vw, 45vw"
-                className="object-contain p-8 transition-transform duration-700 hover:scale-[1.02]"
+                className="object-cover object-top transition-transform duration-700 hover:scale-[1.02]"
               />
             </div>
-            {/* Subtle premium dark gradients */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0a2223] via-transparent to-transparent opacity-40 pointer-events-none" />
-            <div className="absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-[#0a2223]/30 to-transparent" />
+            {/* Subtle obsidian dark gradients for effortless bottom copy legibility */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#080a0f] via-[#080a0f]/45 to-transparent pointer-events-none" />
+            <div className="absolute inset-y-0 left-0 w-[25%] bg-gradient-to-r from-[#080a0f]/35 to-transparent pointer-events-none" />
 
             <div className="absolute inset-x-0 bottom-0 p-10 xl:p-14 space-y-4">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/45 backdrop-blur px-3 py-1 text-[10px] font-black uppercase tracking-widest text-[#ff6636]">
-                <Shield className="size-3" /> DevForge
+                <Shield className="size-3" /> CourseForge
               </span>
               <h2 className="max-w-[480px] text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
                 {sideTitle}

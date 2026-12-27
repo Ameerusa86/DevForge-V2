@@ -792,15 +792,14 @@ export function MarketingHomePage() {
               <ParallaxHeroFrame className="relative mx-auto w-full max-w-[880px]">
                 <div className="relative aspect-[3/2] w-full overflow-hidden rounded-4xl border-4 border-card shadow-2xl shadow-black/20 group">
                   <Image
-                    src="/images/homeHeroIMG.png"
-                    alt="DevForge learning hero"
+                    src="/images/courseforge-hero.png"
+                    alt="CourseForge learning hero"
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 880px"
-                    className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                    style={{ objectPosition: "center 20%" }}
+                    className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-linear-to-t from-black/40 to-transparent" />
+                  <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent" />
                 </div>
 
                 {/* Floating badges */}
@@ -1108,7 +1107,7 @@ export function MarketingHomePage() {
               <Reveal direction="right" distance={22} className="space-y-7">
                 <div className="space-y-3">
                   <span className="inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-[#ff6636]">
-                    Why DevForge
+                    Why CourseForge
                   </span>
                   <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
                     Master the skills to
@@ -1185,17 +1184,15 @@ export function MarketingHomePage() {
                 delay={0.1}
                 className="relative mx-auto w-full max-w-[460px]"
               >
-                <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-muted/40 shadow-2xl group">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-[#0a0d14] shadow-2xl group">
                   <Image
-                    src="/images/HeroImg.jpg"
-                    alt="DevForge learning"
+                    src="/images/courseforge-roadmap.png"
+                    alt="CourseForge interactive learning roadmaps"
                     fill
-                    unoptimized
-                    sizes="460px"
-                    className="object-cover opacity-80 transition-transform duration-700 group-hover:scale-[1.03]"
-                    style={{ objectPosition: "center 35%" }}
+                    sizes="(max-width: 1024px) 100vw, 460px"
+                    className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-tr from-black/80 via-black/30 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#080a0f]/95 via-[#080a0f]/35 to-transparent" />
                   <div className="absolute bottom-6 left-6 right-6 text-white space-y-2">
                     <span className="inline-flex items-center rounded-full bg-[#ff6636] px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider">
                       Interactive Blueprint
@@ -1536,7 +1533,7 @@ export function MarketingHomePage() {
           <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
             <SectionHeading
               eyebrow="Latest Insights"
-              title="From the DevForge Blog"
+              title="From the CourseForge Blog"
               subtitle="Tips, tutorials, and industry trends from our engineering team."
               center
             />

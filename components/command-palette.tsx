@@ -311,7 +311,7 @@ export function CommandPalette({
       >
         <DialogTitle className="sr-only">Command Palette</DialogTitle>
         <DialogDescription className="sr-only">
-          Quick search and navigation across DevForge
+          Quick search and navigation across CourseForge
         </DialogDescription>
 
         {/* Search Header */}
@@ -421,7 +421,7 @@ export function CommandPalette({
               Select
             </span>
           </div>
-          <span>DevForge Quick Jump</span>
+          <span>CourseForge Quick Jump</span>
         </div>
       </DialogContent>
     </Dialog>

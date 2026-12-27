@@ -389,10 +389,10 @@ const LoginPage = () => {
             </p>
             <div className="flex flex-col gap-1 text-xs">
               <a
-                href="mailto:support@devforge.com"
+                href="mailto:support@courseforge.com"
                 className="text-[#ff6636] font-bold hover:underline"
               >
-                📧 support@devforge.com
+                📧 support@courseforge.com
               </a>
               <p className="text-[10px] text-muted-foreground/85 font-semibold">
                 Include your account email for faster resolution.

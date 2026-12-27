@@ -68,15 +68,15 @@ export function Footer() {
           <div className="max-w-md">
             <div className="flex items-center gap-3">
               <Image
-                src="/images/devforge.png"
-                alt="DevForge Logo"
+                src="/images/courseforge.png"
+                alt="CourseForge Logo"
                 width={112}
                 height={112}
                 className="h-24 w-24 object-contain sm:h-28 sm:w-28"
               />
               <div>
                 <div className="text-lg font-semibold tracking-tight">
-                  DevForge
+                  CourseForge
                 </div>
                 <div className="text-sm text-muted-foreground">
                   Learn faster. Build better.
@@ -116,7 +116,7 @@ export function Footer() {
 
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} DevForge. All rights reserved.
+            © {new Date().getFullYear()} CourseForge. All rights reserved.
           </p>
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <Link href="/status" className="hover:text-foreground">
