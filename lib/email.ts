@@ -3,7 +3,36 @@ import { Resend } from "resend";
 const resendApiKey = process.env.RESEND_API_KEY;
 const fromEmail = process.env.RESEND_FROM_EMAIL || "CourseForge <onboarding@resend.dev>";
 const devEmailOverride = process.env.DEV_EMAIL_OVERRIDE || process.env.ADMIN_EMAIL;
-const appUrl = (process.env.BETTER_AUTH_URL || "http://localhost:3000").replace(/\/+$/, "");
+function resolveEmailAppUrl(): string {
+  const explicitServerUrl = process.env.BETTER_AUTH_URL?.trim();
+  const explicitClientUrl = process.env.NEXT_PUBLIC_BETTER_AUTH_URL?.trim();
+  const vercelProductionUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  const vercelDeploymentUrl = process.env.VERCEL_URL?.trim();
+
+  if (process.env.VERCEL === "1") {
+    if (explicitServerUrl && !explicitServerUrl.includes("localhost")) {
+      return explicitServerUrl.replace(/\/+$/, "");
+    }
+    if (explicitClientUrl && !explicitClientUrl.includes("localhost")) {
+      return explicitClientUrl.replace(/\/+$/, "");
+    }
+    if (process.env.VERCEL_ENV === "production") {
+      return vercelProductionUrl
+        ? `https://${vercelProductionUrl}`.replace(/\/+$/, "")
+        : "https://courseforge-academy.vercel.app";
+    }
+    if (vercelDeploymentUrl) {
+      return `https://${vercelDeploymentUrl}`.replace(/\/+$/, "");
+    }
+  }
+
+  return (explicitServerUrl || explicitClientUrl || "http://localhost:3000").replace(
+    /\/+$/,
+    "",
+  );
+}
+
+const appUrl = resolveEmailAppUrl();
 
 export const resend = resendApiKey ? new Resend(resendApiKey) : null;
 

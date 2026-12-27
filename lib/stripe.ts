@@ -23,14 +23,17 @@ export function getAppBaseUrl(): string {
   const vercelDeploymentUrl = process.env.VERCEL_URL?.trim();
 
   if (process.env.VERCEL === "1") {
-    if (process.env.VERCEL_ENV === "production" && vercelProductionUrl) {
-      return `https://${vercelProductionUrl}`.replace(/\/+$/, "");
-    }
     if (explicitServerUrl && !explicitServerUrl.includes("localhost")) {
       return explicitServerUrl.replace(/\/+$/, "");
     }
     if (explicitClientUrl && !explicitClientUrl.includes("localhost")) {
       return explicitClientUrl.replace(/\/+$/, "");
+    }
+    if (process.env.VERCEL_ENV === "production") {
+      if (vercelProductionUrl) {
+        return `https://${vercelProductionUrl}`.replace(/\/+$/, "");
+      }
+      return "https://courseforge-academy.vercel.app";
     }
     if (vercelDeploymentUrl) {
       return `https://${vercelDeploymentUrl}`.replace(/\/+$/, "");

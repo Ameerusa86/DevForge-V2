@@ -20,20 +20,20 @@ const resolveAuthBaseUrl = () => {
     const isServerLocal = explicitServerUrl?.includes("localhost");
     const isClientLocal = explicitClientUrl?.includes("localhost");
 
-    if (process.env.VERCEL_ENV === "production") {
-      if (vercelProductionUrl) {
-        return normalizeUrl(`https://${vercelProductionUrl}`);
-      }
-      // Fallback to the known production domain for CourseForge
-      return "https://courseforge.vercel.app";
-    }
-
     if (explicitServerUrl && !isServerLocal) {
       return normalizeUrl(explicitServerUrl);
     }
 
     if (explicitClientUrl && !isClientLocal) {
       return normalizeUrl(explicitClientUrl);
+    }
+
+    if (process.env.VERCEL_ENV === "production") {
+      if (vercelProductionUrl) {
+        return normalizeUrl(`https://${vercelProductionUrl}`);
+      }
+      // Fallback to the known production domain for CourseForge
+      return "https://courseforge-academy.vercel.app";
     }
 
     if (vercelDeploymentUrl) {
